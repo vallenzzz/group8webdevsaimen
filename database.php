@@ -18,10 +18,4 @@
 	else {
 		echo"tak connect :(";
 	}
-
-
-
 ?> 
-test
-
-Aishah is here
