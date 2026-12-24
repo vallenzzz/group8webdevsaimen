@@ -1,58 +1,105 @@
 <?php
-$host = 'localhost';
-$user = 'root';
-$password = '';
-$database = 'equipment_db';
-
-$connection = mysqli_connect($host, $user, $password, $database);
-
-if (!$connection) {
-    die("Connection failed: " . mysqli_connect_error());
+function h($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-$student_name = $_POST['student_name'];
-$matric_no = $_POST['matric_no'];
-$equipment_code = $_POST['equipment_code'];
-$collection_date = $_POST['collection_date'];
-$return_date = $_POST['return_date'];
-$collection_point = $_POST['collection_point'];
+$errors = [];
+$saved = false;
 
-validate_dates($collection_date, $return_date);
-if (validate_dates($collection_date, $return_date)) {
-    echo "Dates are valid.";
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $errors[] = 'Submit the add-goal form to save a goal.';
 } else {
-    echo "Invalid dates. Collection date must be before return date.";
-    exit;
+    $goalTitle = trim($_POST['goal_title'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $target = trim($_POST['target'] ?? '');
+    $frequency = trim($_POST['how_often'] ?? '');
+    $startDate = trim($_POST['start_date'] ?? '');
+    $targetDate = trim($_POST['target_date'] ?? '');
+    $whyMatters = trim($_POST['why_matters'] ?? '');
+
+    if ($goalTitle === '' || $category === '' || $target === '' || $frequency === '' || $startDate === '') {
+        $errors[] = 'Please complete all required fields.';
+    }
+
+    $validStartDate = DateTime::createFromFormat('!Y-m-d', $startDate);
+    if (!$validStartDate || $validStartDate->format('Y-m-d') !== $startDate) {
+        $errors[] = 'Enter a valid start date.';
+    }
+
+    if ($targetDate !== '') {
+        $validTargetDate = DateTime::createFromFormat('!Y-m-d', $targetDate);
+        if (!$validTargetDate || $validTargetDate->format('Y-m-d') !== $targetDate) {
+            $errors[] = 'Enter a valid target date.';
+        } elseif ($validStartDate && $targetDate < $startDate) {
+            $errors[] = 'Target date must be on or after the start date.';
+        }
+    } else {
+        $targetDate = null;
+    }
+
+    if (strlen($goalTitle) > 50 || strlen($category) > 20 || strlen($target) > 20 || strlen($frequency) > 20 || strlen($whyMatters) > 100) {
+        $errors[] = 'One or more fields exceed the allowed length.';
+    }
+
+    if (!$errors) {
+        $connection = mysqli_connect('localhost', 'root', '', 'calmcampus');
+        if (!$connection) {
+            $errors[] = 'Unable to connect to the goal database: ' . mysqli_connect_error();
+        } else {
+            $statement = mysqli_prepare(
+                $connection,
+                'INSERT INTO goals (goal_title, category, target, frequency, start_date, target_date, why_matters)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+            );
+
+            if (!$statement) {
+                $errors[] = 'Unable to prepare the goal for saving: ' . mysqli_error($connection);
+            } else {
+                mysqli_stmt_bind_param($statement, 'sssssss', $goalTitle, $category, $target, $frequency, $startDate, $targetDate, $whyMatters);
+                if (!mysqli_stmt_execute($statement)) {
+                    $errors[] = 'Unable to save the goal: ' . mysqli_stmt_error($statement);
+                } else {
+                    $saved = true;
+                }
+                mysqli_stmt_close($statement);
+            }
+            mysqli_close($connection);
+        }
+    }
 }
-
-if (empty($student_name) || empty($matric_no) || empty($equipment_code) || empty($collection_date) || empty($return_date) || empty($collection_point)) {
-    echo "All fields are required.";
-    exit;
-}
-
-$stmt = $connection->prepare("INSERT INTO loans (student_name, matric_no, equipment_code, collection_date, return_date, collection_point) VALUES (?, ?, ?, ?, ?, ?)");
-$stmt->bind_param("ssssss", $student_name, $matric_no, $equipment_code, $collection_date, $return_date, $collection_point);
-$stmt->execute();
-
-if ($stmt->affected_rows > 0) {
-    echo "Loan request submitted successfully.";
-} else {
-    echo "Error: " . $stmt->error;
-}
-
-$connection ->close();
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Submit Loan</title>
-    <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $saved ? 'Goal saved' : 'Unable to save goal' ?></title>
+    <link rel="stylesheet" href="cssgoaltracker.css">
 </head>
 <body>
-    <h1>Submit Loan Request</h1>
-    <p>Loan request submitted successfully.</p>
-    <button><a href="MainPage.html">Return to Main Page</a></button>
-    <button><a href="view_loans.php">View All Loans</a></button>
-    <button><a href="Loan.html">Submit Another Loan Request</a></button>
+    <header class="site-header">
+        <a class="site-name" href="mygoals.php">[Site name]</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="mygoals.php">My goals</a>
+            <a href="newgoal.html">Add a goal</a>
+        </nav>
+    </header>
+    <main class="page form-page">
+        <section class="form-card result-card">
+            <?php if ($saved) { ?>
+                <h1>Goal saved</h1>
+                <p>Your goal has been added.</p>
+                <a class="button button-primary" href="mygoals.php">View my goals</a>
+                <a class="button button-secondary" href="newgoal.html">Add another goal</a>
+            <?php } else { ?>
+                <h1>Goal not saved</h1>
+                <?php foreach ($errors as $error) { ?>
+                    <p class="error-message"><?= h($error) ?></p>
+                <?php } ?>
+                <a class="button button-primary" href="newgoal.html">Back to the form</a>
+            <?php } ?>
+        </section>
+    </main>
 </body>
 </html>

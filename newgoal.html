@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add a goal</title>
+    <link rel="stylesheet" href="cssgoaltracker.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="site-name" href="mygoals.php">[Site name]</a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="mygoals.php">My goals</a>
+            <a class="active" href="newgoal.html">Add a goal</a>
+        </nav>
+    </header>
+
+    <main class="page form-page">
+        <div class="page-heading">
+            <h1>Add a goal</h1>
+            <a class="text-link" href="mygoals.php">Back to my goals</a>
+        </div>
+
+        <section class="form-card">
+            <form action="dbgoaltracker.php" method="POST" id="goal-form">
+                <label for="goal_title">Goal title</label>
+                <input type="text" id="goal_title" name="goal_title" maxlength="50" placeholder="e.g. Walk every evening" required>
+
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Choose a category</option>
+                    <option value="Exercise">Exercise</option>
+                    <option value="Sleep">Sleep</option>
+                    <option value="Mindfulness">Mindfulness</option>
+                </select>
+
+                <label for="target">Target</label>
+                <input type="text" id="target" name="target" maxlength="20" placeholder="e.g. 15 minutes" required>
+
+                <label for="how_often">How often</label>
+                <input type="text" id="how_often" name="how_often" maxlength="20" placeholder="e.g. 3 times a week" required>
+
+                <div class="date-fields">
+                    <label for="start_date">
+                        Start date
+                        <input type="date" id="start_date" name="start_date" required>
+                    </label>
+                    <label for="target_date">
+                        Target date <span class="optional">(optional)</span>
+                        <input type="date" id="target_date" name="target_date">
+                    </label>
+                </div>
+
+                <label for="why_matters">Why it matters <span class="optional">(optional)</span></label>
+                <textarea id="why_matters" name="why_matters" maxlength="100" rows="3" placeholder="What makes this goal meaningful to you?"></textarea>
+
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">Save goal</button>
+                    <a class="button button-secondary" href="mygoals.php">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+    <script>
+        const startDate = document.getElementById('start_date');
+        const targetDate = document.getElementById('target_date');
+
+        startDate.addEventListener('change', function () {
+            targetDate.min = startDate.value;
+            if (targetDate.value && targetDate.value < startDate.value) {
+                targetDate.value = '';
+            }
+        });
+
+        document.getElementById('goal-form').addEventListener('submit', function (event) {
+            if (targetDate.value && targetDate.value < startDate.value) {
+                event.preventDefault();
+                targetDate.setCustomValidity('Target date must be on or after the start date.');
+                targetDate.reportValidity();
+            } else {
+                targetDate.setCustomValidity('');
+            }
+        });
+    </script>
+</body>
+</html>
