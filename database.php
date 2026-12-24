@@ -1,38 +1,71 @@
 <?php
+$db_server = 'localhost';
+$db_user = 'root';
+$db_pass = '';
+$db_name = 'calmcampus';
+$database_error = null;
 
-	$db_server= "localhost";
-	$db_user= "root";
-	$db_pass= "";
-	$db_name= "calmcampus";
-	$conn= "";
-	
-	$conn= mysqli_connect($db_server, $db_user, $db_pass, $db_name);
+$conn = mysqli_connect($db_server, $db_user, $db_pass, $db_name);
 
-	if($conn){
-		echo"connect yay";
-	}
-	else if {
-		echo"tak connect :(";
-	}
+if (!$conn) {
+    $database_error = mysqli_connect_error();
+} else {
+    mysqli_set_charset($conn, 'utf8mb4');
 
-	create table if not exists goals (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    goal_title VARCHAR(50) NOT NULL,
-    category VARCHAR(20) NOT NULL,
-    target VARCHAR(20) NOT NULL,
-	frequency VARCHAR(20) NOT NULL,
-    start_date DATE NOT NULL,
-    target_date DATE,
-    why_matters VARCHAR(100)
-	);
+    $goalsTable = "CREATE TABLE IF NOT EXISTS goals (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        goal_title VARCHAR(100) NOT NULL,
+        category VARCHAR(20) NOT NULL,
+        target VARCHAR(20) NOT NULL,
+        frequency VARCHAR(20) NOT NULL,
+        start_date DATE NOT NULL,
+        target_date DATE NULL,
+        why_matters VARCHAR(100) NULL
+    )";
 
-	create table if not exists todaycheckin (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    what_u_did VARCHAR(50) NOT NULL,
-    minutes INT(20) NOT NULL,
-    mood INT(20),
-	note VARCHAR(20) NOT NULL,
-	);
+    if (!mysqli_query($conn, $goalsTable)) {
+        $database_error = mysqli_error($conn);
+    } else {
+        $nullableColumns = [
+            'target_date' => 'DATE NULL',
+            'why_matters' => 'VARCHAR(100) NULL'
+        ];
+        foreach ($nullableColumns as $columnName => $definition) {
+            $columnResult = mysqli_query($conn, "SHOW COLUMNS FROM goals LIKE '$columnName'");
+            if (!$columnResult) {
+                $database_error = mysqli_error($conn);
+                break;
+            }
+            $column = mysqli_fetch_assoc($columnResult);
+            mysqli_free_result($columnResult);
+            if (!$column) {
+                $database_error = 'The goals table is missing the ' . $columnName . ' column.';
+                break;
+            }
+            if ($column['Null'] !== 'YES' && !mysqli_query($conn, "ALTER TABLE goals MODIFY $columnName $definition")) {
+                $database_error = mysqli_error($conn);
+                break;
+            }
+        }
 
+        if ($database_error === null) {
+            $checkinsTable = "CREATE TABLE IF NOT EXISTS goal_checkins (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                goal_id INT NOT NULL,
+                checkin_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                what_u_did ENUM('Done', 'Partly done', 'Skipped') NOT NULL,
+                minutes SMALLINT UNSIGNED NOT NULL,
+                mood TINYINT UNSIGNED NULL,
+                note VARCHAR(100) NULL,
+                INDEX goal_checkins_goal_date (goal_id, checkin_date),
+                CONSTRAINT goal_checkins_goal_fk FOREIGN KEY (goal_id)
+                    REFERENCES goals(id) ON DELETE CASCADE
+            )";
 
+            if (!mysqli_query($conn, $checkinsTable)) {
+                $database_error = mysqli_error($conn);
+            }
+        }
+    }
+}
 ?>

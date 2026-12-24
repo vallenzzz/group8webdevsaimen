@@ -1,9 +1,10 @@
 <?php
-$connection = mysqli_connect('localhost', 'root', '', 'calmcampus');
+require_once __DIR__ . '/database.php';
 
-if (!$connection) {
-    die('Unable to connect to the goal database: ' . htmlspecialchars(mysqli_connect_error(), ENT_QUOTES, 'UTF-8'));
+if (!$conn || $database_error !== null) {
+    die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
 }
+$connection = $conn;
 
 $search = trim($_GET['search'] ?? '');
 $categoryFilter = trim($_GET['category'] ?? '');
@@ -142,6 +143,7 @@ function h($value)
                         <?php if (!empty($goal['why_matters'])) { ?>
                             <p class="goal-reason"><?= h($goal['why_matters']) ?></p>
                         <?php } ?>
+                        <a class="button button-primary goal-card-action" href="goal.php?id=<?= (int) $goal['id'] ?>">View goal &amp; check in</a>
                     </article>
                 <?php } ?>
             </section>

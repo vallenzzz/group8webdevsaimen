@@ -43,9 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     }
 
     if (!$errors) {
-        $connection = mysqli_connect('localhost', 'root', '', 'calmcampus');
-        if (!$connection) {
-            $errors[] = 'Unable to connect to the goal database: ' . mysqli_connect_error();
+        require_once __DIR__ . '/database.php';
+        $connection = $conn;
+        if (!$connection || $database_error !== null) {
+            $errors[] = 'Unable to connect to the goal database: ' . ($database_error ?? 'Database connection failed.');
         } else {
             $statement = mysqli_prepare(
                 $connection,
@@ -65,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 mysqli_stmt_close($statement);
             }
             mysqli_close($connection);
+            $conn = null;
         }
     }
 }

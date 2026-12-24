@@ -176,6 +176,11 @@ textarea:focus {
     background: #fff;
 }
 
+.goal-card-action {
+    width: 100%;
+    margin-top: 12px;
+}
+
 .category-badge {
     display: inline-block;
     padding: 4px 8px;
@@ -294,6 +299,216 @@ textarea:focus {
     color: #9c2929 !important;
 }
 
+.success-message {
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: #dcefeb;
+    color: #155e58;
+}
+
+.detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 4px 0 16px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.progress-track {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #dbe5e3;
+}
+
+.progress-track span {
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+    background: #20746f;
+    transition: width 180ms ease;
+}
+
+.progress-label {
+    margin: 10px 0 18px;
+    color: #37576c;
+    font-size: 13px;
+}
+
+.goal-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+}
+
+.checkin-panel,
+.detail-panel {
+    padding: 16px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.checkin-panel h2,
+.detail-panel h2 {
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+.checkin-panel form {
+    display: grid;
+    gap: 8px;
+}
+
+.checkin-panel form > label,
+.mood-field legend {
+    color: #172a3a;
+    font-size: 13px;
+}
+
+.mood-field {
+    min-width: 0;
+    margin: 2px 0;
+    padding: 0;
+    border: 0;
+}
+
+.mood-field legend {
+    margin-bottom: 8px;
+    padding: 0;
+}
+
+.mood-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.mood-options label {
+    position: relative;
+    cursor: pointer;
+}
+
+.mood-options input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    opacity: 0;
+}
+
+.mood-options span {
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #e9e5f6;
+    color: #263b51;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mood-options input:checked + span {
+    background: #20746f;
+    color: #fff;
+}
+
+.mood-options input:focus-visible + span {
+    outline: 2px solid #172a3a;
+    outline-offset: 2px;
+}
+
+.save-checkin {
+    width: 100%;
+    margin-top: 2px;
+}
+
+.goal-detail-side {
+    display: grid;
+    gap: 14px;
+}
+
+.goal-facts {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+}
+
+.goal-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.goal-facts dt {
+    color: #64757b;
+}
+
+.goal-facts dd {
+    margin: 0;
+    color: #172a3a;
+    text-align: right;
+}
+
+.detail-panel .goal-reason {
+    margin-bottom: 0;
+}
+
+.muted-copy {
+    margin: 0;
+    color: #64757b;
+    font-size: 13px;
+}
+
+.recent-checkins {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recent-checkins li {
+    padding: 10px 0;
+    border-top: 1px solid #e8eded;
+    font-size: 13px;
+}
+
+.recent-checkins li:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.recent-checkins li > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #37576c;
+}
+
+.recent-status {
+    text-align: right;
+}
+
+.recent-mood {
+    display: block;
+    margin-top: 5px;
+    color: #64757b;
+    text-align: right;
+}
+
+.recent-checkins li p {
+    margin: 7px 0 0;
+    color: #53636b;
+    line-height: 1.4;
+}
+
 @media (max-width: 850px) {
     .filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -301,6 +516,12 @@ textarea:focus {
 
     .goal-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .goal-detail-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -324,6 +545,10 @@ textarea:focus {
     }
 
     .page-heading {
+        align-items: flex-start;
+    }
+
+    .detail-heading {
         align-items: flex-start;
     }
 
