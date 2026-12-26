@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmCampus | Daily Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="journal_list.html" class="brand"><div class="brand-logo">C</div><span class="brand-name">CalmCampus</span></a>
+        <ul class="nav-links">
+            <li><a href="journal_list.html" class="active">My Journal</a></li>
+            <li><a href="journal_add.html">+ Write New Entry</a></li>
+        </ul>
+        <div class="user-pill">Aishah • Student (CB23045)</div>
+    </nav>
+
+    <main class="container">
+        <section class="section-box accent-border">
+            <span class="accent-tag">SDG 3 • Student Mental Wellness</span>
+            <h1 class="hero-heading">My Daily Reflection Journal</h1>
+            <p class="subtext" style="margin-bottom:0;">Track your mood, reflect on your day, and revisit past entries.</p>
+
+            <div class="api-grid">
+                <div class="api-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="accent-tag" style="margin:0;">Daily Wellness Tip (API #1)</span>
+                        <button type="button" class="btn btn-accent btn-sm" id="refreshTipBtn">New Tip</button>
+                    </div>
+                    <p id="apiQuoteText" style="font-size:14px; font-style:italic;">"Loading..."</p>
+                </div>
+                <div class="api-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span class="accent-tag" style="margin:0;">Campus Weather (API #2)</span>
+                        <span style="font-size:12px; font-weight:700;">Pekan</span>
+                    </div>
+                    <p id="weatherText" style="font-size:14px;">Checking weather...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="kpi-grid">
+            <div class="kpi-card"><span class="accent-tag">Total Entries</span><div class="kpi-value" id="kpiTotal">0</div></div>
+            <div class="kpi-card"><span class="accent-tag">Most Frequent Mood</span><div class="kpi-value" id="kpiMood">-</div></div>
+            <div class="kpi-card"><span class="accent-tag">Average Energy</span><div class="kpi-value" id="kpiEnergy">0.0 / 5</div></div>
+        </section>
+
+        <section class="section-box">
+            <div class="toolbar">
+                <div><span class="accent-tag">Private Archive</span><h2 class="section-heading">Journal Entries</h2></div>
+                <a href="journal_add.html" class="btn btn-primary">+ Write New Entry</a>
+            </div>
+            <div class="alert alert-success" id="statusAlert"></div>
+
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="Search by title or keyword...">
+                <select id="moodFilter">
+                    <option value="All">All Moods</option>
+                    <option value="Calm">Calm</option>
+                    <option value="Happy">Happy</option>
+                    <option value="Stressed">Stressed</option>
+                    <option value="Anxious">Anxious</option>
+                    <option value="Tired">Tired</option>
+                </select>
+                <select id="sortSelect">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="energy">Highest Energy</option>
+                </select>
+            </div>
+
+            <div class="journal-list" id="journalList"></div>
+        </section>
+    </main>
+
+    <div class="modal-backdrop" id="deleteModal">
+        <div class="modal-box">
+            <span class="accent-tag">Confirm Action</span>
+            <h3 class="card-title" style="margin:6px 0 8px;">Delete Journal Entry?</h3>
+            <p id="deleteText" style="font-size:14px; color:var(--text-muted);"></p>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="journal.js"></script>
+    <script>
+        let pendingDeleteId = null;
+        const msg = new URLSearchParams(window.location.search).get("msg");
+        if (msg === "added") showStatus("New journal entry saved successfully!");
+        if (msg === "updated") showStatus("Journal entry updated successfully!");
+
+        function showStatus(text) {
+            const box = document.getElementById("statusAlert");
+            box.textContent = text;
+            box.style.display = "block";
+        }
+
+        async function fetchTip() {
+            const el = document.getElementById("apiQuoteText");
+            try {
+                const res = await fetch("https://api.adviceslip.com/advice", { cache: "no-store" });
+                const data = await res.json();
+                el.textContent = `"${data.slip.advice}"`;
+            } catch {
+                el.textContent = '"Take a deep breath. Small steps lead to steady progress."';
+            }
+        }
+        async function fetchWeather() {
+            const el = document.getElementById("weatherText");
+            try {
+                const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=3.4836&longitude=103.3996&current_weather=true");
+                const data = await res.json();
+                el.textContent = `Current temperature: ${data.current_weather.temperature}°C. Good reminder to hydrate!`;
+            } catch {
+                el.textContent = "Weather service unavailable. Remember to hydrate and stretch.";
+            }
+        }
+        document.getElementById("refreshTipBtn").addEventListener("click", fetchTip);
+        fetchTip();
+        fetchWeather();
+
+        function render() {
+            const list = getJournals();
+            const search = document.getElementById("searchInput").value.trim().toLowerCase();
+            const mood = document.getElementById("moodFilter").value;
+            const sort = document.getElementById("sortSelect").value;
+
+            document.getElementById("kpiTotal").textContent = list.length;
+            if (list.length > 0) {
+                const counts = {};
+                let sum = 0;
+                list.forEach(j => { counts[j.mood] = (counts[j.mood] || 0) + 1; sum += j.energy; });
+                document.getElementById("kpiMood").textContent = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+                document.getElementById("kpiEnergy").textContent = `${(sum / list.length).toFixed(1)} / 5`;
+            } else {
+                document.getElementById("kpiMood").textContent = "-";
+                document.getElementById("kpiEnergy").textContent = "0.0 / 5";
+            }
+
+            let filtered = list.filter(j =>
+                (j.title.toLowerCase().includes(search) || j.content.toLowerCase().includes(search)) &&
+                (mood === "All" || j.mood === mood)
+            );
+            filtered.sort((a, b) => sort === "oldest" ? a.date.localeCompare(b.date) : sort === "energy" ? b.energy - a.energy : b.date.localeCompare(a.date));
+
+            const listEl = document.getElementById("journalList");
+            if (!filtered.length) {
+                listEl.innerHTML = `<p style="color:var(--text-muted);">No journal entries found.</p>`;
+                return;
+            }
+            listEl.innerHTML = filtered.map(item => `
+                <article class="journal-card">
+                    <div class="card-header">
+                        <h3 class="card-title">${escapeHTML(item.title)}</h3>
+                        <span class="accent-tag">${escapeHTML(item.date)}</span>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-bottom:10px;">
+                        <span class="badge-mood">Mood: ${escapeHTML(item.mood)}</span>
+                        <span class="badge-energy">Energy: ${item.energy}/5</span>
+                    </div>
+                    <p style="font-size:14px; color:var(--text-muted);">${escapeHTML(item.content)}</p>
+                    <div class="card-actions">
+                        <a href="journal_view.html?id=${item.id}" class="btn btn-secondary btn-sm">View</a>
+                        <a href="journal_edit.html?id=${item.id}" class="btn btn-accent btn-sm">Edit</a>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="openDelete(${item.id}, ${JSON.stringify(item.title).replace(/"/g, '&quot;')})">Delete</button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function openDelete(id, title) {
+            pendingDeleteId = id;
+            document.getElementById("deleteText").textContent = `Are you sure you want to permanently delete "${title}"?`;
+            document.getElementById("deleteModal").style.display = "flex";
+        }
+        function closeDeleteModal() { pendingDeleteId = null; document.getElementById("deleteModal").style.display = "none"; }
+
+        document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+            if (pendingDeleteId !== null) {
+                saveJournals(getJournals().filter(j => j.id !== pendingDeleteId));
+                closeDeleteModal();
+                showStatus("Journal entry deleted successfully.");
+                render();
+            }
+        });
+
+        document.getElementById("searchInput").addEventListener("input", render);
+        document.getElementById("moodFilter").addEventListener("change", render);
+        document.getElementById("sortSelect").addEventListener("change", render);
+        render();
+    </script>
+</body>
+</html>
