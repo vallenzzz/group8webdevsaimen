@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmCampus | Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="login.html" class="brand">
+            <div class="brand-logo">C</div>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <div class="user-pill">SDG 3 • Student Wellness</div>
+    </nav>
+
+    <main class="container-narrow" style="max-width:460px;">
+        <section class="section-box accent-border">
+            <span class="accent-tag">CalmCampus</span>
+            <h1 class="section-heading">Log In</h1>
+            <p class="subtext">Enter your account email and password.</p>
+
+            <div class="alert alert-error" id="loginError"></div>
+
+            <form id="loginForm" action="login.php" method="POST" novalidate>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" placeholder="aishah@student.umpsa.edu.my">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" placeholder="Masukkan kata laluan">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Log In</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const errBox = document.getElementById("loginError");
+        if (new URLSearchParams(window.location.search).get("error") === "1") {
+            errBox.textContent = "E-mel atau kata laluan tidak sah.";
+            errBox.style.display = "block";
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", (e) => {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            if (!email || !password) {
+                e.preventDefault();
+                errBox.textContent = "Sila isi e-mel dan kata laluan.";
+                errBox.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>
