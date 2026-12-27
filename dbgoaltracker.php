@@ -44,18 +44,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
     if (!$errors) {
         require_once __DIR__ . '/database.php';
-        $connection = $conn;
-        if (!$connection || $database_error !== null) {
+        if (!$conn || $database_error !== null) {
             $errors[] = 'Unable to connect to the goal database: ' . ($database_error ?? 'Database connection failed.');
         } else {
             $statement = mysqli_prepare(
-                $connection,
+                $conn,
                 'INSERT INTO goals (goal_title, category, target, frequency, start_date, target_date, why_matters)
                  VALUES (?, ?, ?, ?, ?, ?, ?)'
             );
 
             if (!$statement) {
-                $errors[] = 'Unable to prepare the goal for saving: ' . mysqli_error($connection);
+                $errors[] = 'Unable to prepare the goal for saving: ' . mysqli_error($conn);
             } else {
                 mysqli_stmt_bind_param($statement, 'sssssss', $goalTitle, $category, $target, $frequency, $startDate, $targetDate, $whyMatters);
                 if (!mysqli_stmt_execute($statement)) {
@@ -65,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 }
                 mysqli_stmt_close($statement);
             }
-            mysqli_close($connection);
+            mysqli_close($conn);
             $conn = null;
         }
     }

@@ -4,7 +4,6 @@ require_once __DIR__ . '/database.php';
 if (!$conn || $database_error !== null) {
     die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
 }
-$connection = $conn;
 
 $search = trim($_GET['search'] ?? '');
 $categoryFilter = trim($_GET['category'] ?? '');
@@ -21,14 +20,14 @@ if (!isset($sortColumns[$sort])) {
 }
 
 $result = mysqli_query(
-    $connection,
+    $conn,
     'SELECT id, goal_title, category, target, frequency, start_date, target_date, why_matters
      FROM goals
      ORDER BY ' . $sortColumns[$sort] . ' IS NULL, ' . $sortColumns[$sort] . ', goal_title'
 );
 
 if (!$result) {
-    die('Unable to load goals: ' . htmlspecialchars(mysqli_error($connection), ENT_QUOTES, 'UTF-8'));
+    die('Unable to load goals: ' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8'));
 }
 
 $goals = [];
@@ -54,7 +53,7 @@ while ($goal = mysqli_fetch_assoc($result)) {
 }
 
 mysqli_free_result($result);
-mysqli_close($connection);
+mysqli_close($conn);
 
 function h($value)
 {

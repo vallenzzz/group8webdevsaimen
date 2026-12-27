@@ -22,7 +22,7 @@
         </div>
 
         <section class="form-card">
-            <form action="dbgoaltracker.php" method="POST" id="goal-form">
+            <form action="dbgoaltracker.php" method="POST">
                 <label for="goal_title">Goal title</label>
                 <input type="text" id="goal_title" name="goal_title" maxlength="50" placeholder="e.g. Walk every evening" required>
 
@@ -69,16 +69,6 @@
             targetDate.min = startDate.value;
             if (targetDate.value && targetDate.value < startDate.value) {
                 targetDate.value = '';
-            }
-        });
-
-        document.getElementById('goal-form').addEventListener('submit', function (event) {
-            if (targetDate.value && targetDate.value < startDate.value) {
-                event.preventDefault();
-                targetDate.setCustomValidity('Target date must be on or after the start date.');
-                targetDate.reportValidity();
-            } else {
-                targetDate.setCustomValidity('');
             }
         });
     </script>
