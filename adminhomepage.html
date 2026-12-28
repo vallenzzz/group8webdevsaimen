@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin dashboard</title>
+    <link rel="stylesheet" href="cssgoaltracker.css">
+</head>
+<body class="admin-body">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">[Site name] admin</div>
+        <nav class="admin-nav" aria-label="Admin navigation">
+            <a class="active" href="adminhomepage.html">Dashboard</a>
+            <a href="#">Users</a>
+            <a href="#">Support forum</a>
+            <a href="#">Self-care guides</a>
+            <a href="#">Goal categories and<br>templates</a>
+            <a href="#">Log out</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <h1>Dashboard</h1>
+
+        <section class="admin-stats" aria-label="Dashboard totals">
+            <article class="admin-stat">
+                <span>Total users</span>
+                <strong>[0]</strong>
+            </article>
+            <article class="admin-stat">
+                <span>New this week</span>
+                <strong>[0]</strong>
+            </article>
+            <article class="admin-stat">
+                <span>Forum posts</span>
+                <strong>[0]</strong>
+            </article>
+            <article class="admin-stat">
+                <span>Published guides</span>
+                <strong>[0]</strong>
+            </article>
+            <article class="admin-stat">
+                <span>Goals created</span>
+                <strong>[0]</strong>
+            </article>
+        </section>
+
+        <section class="admin-panels">
+            <article class="admin-panel needs-panel">
+                <h2>Needs attention</h2>
+                <div class="attention-list">
+                    <div class="attention-row">
+                        <p>Urgent: possible risk of harm<br><small>Forum post reported: [time]</small></p>
+                        <a href="#">Review</a>
+                    </div>
+                    <div class="attention-row">
+                        <p>Reported comment: unkind language<br><small>Forum comment reported: [time]</small></p>
+                        <a href="#">Review</a>
+                    </div>
+                    <div class="attention-row">
+                        <p>Reported post: spam<br><small>Forum post reported: [time]</small></p>
+                        <a href="#">Review</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="admin-panel activity-panel">
+                <h2>Recent activity</h2>
+                <div class="activity-list">
+                    <p>New registration<br><small>[Username], [time]</small></p>
+                    <p>New forum post<br><small>[Post title], [time]</small></p>
+                    <p>Guide updated<br><small>[Guide title], [time]</small></p>
+                </div>
+            </article>
+        </section>
+
+        <p class="admin-journal">Journal entries, goals, moods and notes are private. Only totals appear here.</p>
+    </main>
+</body>
+</html>
