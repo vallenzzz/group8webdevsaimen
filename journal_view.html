@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmCampus | View Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="journal_list.html" class="brand"><div class="brand-logo">C</div><span class="brand-name">CalmCampus</span></a>
+        <ul class="nav-links">
+            <li><a href="journal_list.html">My Journal</a></li>
+            <li><a href="journal_add.html">+ Write New Entry</a></li>
+        </ul>
+        <div class="user-pill">Aishah • Student (CB23045)</div>
+    </nav>
+
+    <main class="container-narrow">
+        <section class="section-box accent-border" id="contentBox"></section>
+    </main>
+
+    <script src="journal.js"></script>
+    <script>
+        const id = Number(new URLSearchParams(window.location.search).get("id"));
+        const entry = getJournals().find(j => j.id === id);
+        const box = document.getElementById("contentBox");
+
+        if (!entry) {
+            box.innerHTML = `<h1 class="section-heading">Entry Not Found</h1><a href="journal_list.html" class="btn btn-primary" style="margin-top:12px;">Back to List</a>`;
+        } else {
+            box.innerHTML = `
+                <span class="accent-tag">${escapeHTML(entry.date)}</span>
+                <h1 class="section-heading">${escapeHTML(entry.title)}</h1>
+                <div style="display:flex; gap:8px; margin:10px 0 18px;">
+                    <span class="badge-mood">Mood: ${escapeHTML(entry.mood)}</span>
+                    <span class="badge-energy">Energy: ${entry.energy}/5</span>
+                </div>
+                <div style="background:var(--pure-white); padding:20px; border-radius:12px; border:1px solid var(--pale-sage);">
+                    <p style="white-space:pre-line; font-size:15px;">${escapeHTML(entry.content)}</p>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:20px;">
+                    <a href="journal_list.html" class="btn btn-secondary">Back to List</a>
+                    <a href="journal_edit.html?id=${entry.id}" class="btn btn-accent">Edit This Entry</a>
+                </div>`;
+        }
+    </script>
+</body>
+</html>

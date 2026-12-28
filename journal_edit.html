@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmCampus | Edit Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="journal_list.html" class="brand"><div class="brand-logo">C</div><span class="brand-name">CalmCampus</span></a>
+        <ul class="nav-links">
+            <li><a href="journal_list.html">My Journal</a></li>
+            <li><a href="journal_add.html">+ Write New Entry</a></li>
+        </ul>
+        <div class="user-pill">Aishah • Student (CB23045)</div>
+    </nav>
+
+    <main class="container-narrow">
+        <section class="section-box accent-border">
+            <span class="accent-tag">Update Entry</span>
+            <h1 class="section-heading">Edit Journal Reflection</h1>
+            <div class="alert alert-error" id="errBox"></div>
+
+            <form id="editForm" novalidate>
+                <div class="form-group"><label>Entry Title *</label><input type="text" id="entryTitle"></div>
+                <div class="form-group"><label>Date *</label><input type="date" id="entryDate"></div>
+                <div class="form-group">
+                    <label>Current Mood *</label>
+                    <div class="mood-group">
+                        <button type="button" class="mood-btn" data-mood="Calm">Calm</button>
+                        <button type="button" class="mood-btn" data-mood="Happy">Happy</button>
+                        <button type="button" class="mood-btn" data-mood="Stressed">Stressed</button>
+                        <button type="button" class="mood-btn" data-mood="Anxious">Anxious</button>
+                        <button type="button" class="mood-btn" data-mood="Tired">Tired</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Energy Level (1–5) *</label>
+                    <div class="energy-group">
+                        <button type="button" class="energy-btn" data-energy="1">1</button>
+                        <button type="button" class="energy-btn" data-energy="2">2</button>
+                        <button type="button" class="energy-btn" data-energy="3">3</button>
+                        <button type="button" class="energy-btn" data-energy="4">4</button>
+                        <button type="button" class="energy-btn" data-energy="5">5</button>
+                    </div>
+                </div>
+                <div class="form-group"><label>Reflection Content *</label><textarea id="entryContent"></textarea></div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn btn-primary">Update Entry</button>
+                    <a href="journal_list.html" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script src="journal.js"></script>
+    <script>
+        const id = Number(new URLSearchParams(window.location.search).get("id"));
+        const list = getJournals();
+        const entry = list.find(j => j.id === id);
+
+        if (!entry) { window.location.href = "journal_list.html"; }
+
+        let mood = entry.mood, energy = entry.energy;
+        document.getElementById("entryTitle").value = entry.title;
+        document.getElementById("entryDate").value = entry.date;
+        document.getElementById("entryContent").value = entry.content;
+
+        document.querySelectorAll(".mood-btn").forEach(btn => {
+            btn.classList.toggle("selected", btn.dataset.mood === mood);
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected"); mood = btn.dataset.mood;
+            });
+        });
+        document.querySelectorAll(".energy-btn").forEach(btn => {
+            btn.classList.toggle("selected", Number(btn.dataset.energy) === energy);
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".energy-btn").forEach(b => b.classList.remove("selected"));
+                btn.classList.add("selected"); energy = Number(btn.dataset.energy);
+            });
+        });
+
+        document.getElementById("editForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const title = document.getElementById("entryTitle").value.trim();
+            const date = document.getElementById("entryDate").value;
+            const content = document.getElementById("entryContent").value.trim();
+            const err = document.getElementById("errBox");
+
+            if (title.length < 3 || !date || !content) {
+                err.textContent = "Please complete Entry Title (min 3 chars), Date, and Reflection Content.";
+                err.style.display = "block";
+                return;
+            }
+            const updated = list.map(j => j.id === id ? { ...j, title, date, mood, energy, content } : j);
+            saveJournals(updated);
+            window.location.href = "journal_list.html?msg=updated";
+        });
+    </script>
+</body>
+</html>

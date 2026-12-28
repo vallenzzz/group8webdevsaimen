@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Equipment Loan Request</h1>
+        <div class="box">
+            <form action="submit_loan.php" method="POST">
+                <label for="student_name">Student Name</label>
+                <input type="text" id="student_name" name="student_name" required><br><br>
+
+                <label for="matric_no">Matric Number</label>
+                <input type="text" id="matric_no" name="matric_no" required><br><br>
+
+                <label for="equipment_code">Equipment Code</label>
+                <input type="text" id="equipment_code" name="equipment_code" required><br><br>
+
+                <label for="collection_date">Collection Date</label>
+                <input type="date" id="collection_date" name="collection_date" required><br><br>
+
+                <label for="return_date">Return Date</label>
+                <input type="date" id="return_date" name="return_date" required><br><br>
+
+                <script>
+                    const collectionDateInput = document.getElementById('collection_date');
+                    const returnDateInput = document.getElementById('return_date');
+
+                    collectionDateInput.addEventListener('validate', function() {
+                        const collectionDate = new Date(collectionDateInput.value);
+                        const returnDate = new Date(returnDateInput.value);
+
+                        if (returnDate < collectionDate) {
+                            alert('Return date cannot be earlier than collection date.');
+                            returnDateInput.value = '';
+                        }
+                    });
+                </script>
+
+                <label for="collection_point">Collection Point</label>
+                <select id="collection_point" name="collection_point" required>
+                    <option value="">Select a collection point</option>
+                    <option value="Media Lab">Media Lab</option>
+                    <option value="IT Office">IT Office</option>
+                    <option value="Service Desk">Service Desk</option>
+                </select><br><br>
+
+                <input type="submit" value="Submit Request">
+            </form>
+            <button><a href="mainpage.html">Return to Main Page</a></button>
+        </div>
+    </div>
+</body>
+</html>
