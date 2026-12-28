@@ -4,18 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CalmCampus</title>
-    <link rel="stylesheet" href="css/calmcampus.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-   <header class="site-header">
-        <a class="site-name" href="homepage">CalmCampus</a>
-        <nav class="site-nav" aria-label="Main navigation">
-          //<a href="mygoals.php">Support Forum</a> (commented out because it was already included in the header)
-          //<a href="mygoals.php">Self-Care Guides</a> (commented out because it was already included in the header)
-          <a href="journal_view.html">Daily Journal</a>
-          <a href="mygoals.php">Goal Tracker</a>
-        </nav>
-    </header>
-
+    <nav class="navbar">
+        <a href="mainpage.html" class="brand">
+            <span class="brand-logo">C</span>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="journal_list.html">Daily Journal</a></li>
+            <li><a href="mygoals.php">Goal Tracker</a></li>
+            <li><a href="login.html">Log in</a></li>
+        </ul>
+    </nav>
+    <main class="container">
+        <section class="section-box accent-border">
+            <span class="accent-tag">Student wellness</span>
+            <h1 class="hero-heading">Welcome to CalmCampus</h1>
+            <p class="subtext">A calm space to reflect, track your goals, and care for your wellbeing.</p>
+            <div class="toolbar">
+                <a class="btn btn-primary" href="journal_list.html">Open daily journal</a>
+                <a class="btn btn-secondary" href="mygoals.php">View my goals</a>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

@@ -76,29 +76,35 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $saved ? 'Goal saved' : 'Unable to save goal' ?></title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="mygoals.php">[Site name]</a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a href="mygoals.php">My goals</a>
-            <a href="newgoal.html">Add a goal</a>
-        </nav>
-    </header>
-    <main class="page form-page">
-        <section class="form-card result-card">
+    <nav class="navbar">
+        <a href="mygoals.php" class="brand">
+            <span class="brand-logo">C</span>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="mygoals.php">My goals</a></li>
+            <li><a href="newgoal.html">Add a goal</a></li>
+        </ul>
+    </nav>
+    <main class="container-narrow">
+        <section class="section-box accent-border">
             <?php if ($saved) { ?>
-                <h1>Goal saved</h1>
-                <p>Your goal has been added.</p>
-                <a class="button button-primary" href="mygoals.php">View my goals</a>
-                <a class="button button-secondary" href="newgoal.html">Add another goal</a>
+                <h1 class="section-heading">Goal saved</h1>
+                <p class="subtext">Your goal has been added.</p>
+                <div class="goal-result-actions">
+                    <a class="btn btn-primary" href="mygoals.php">View my goals</a>
+                    <a class="btn btn-secondary" href="newgoal.html">Add another goal</a>
+                </div>
             <?php } else { ?>
-                <h1>Goal not saved</h1>
+                <h1 class="section-heading">Goal not saved</h1>
                 <?php foreach ($errors as $error) { ?>
-                    <p class="error-message"><?= h($error) ?></p>
+                    <p class="goal-error"><?= h($error) ?></p>
                 <?php } ?>
-                <a class="button button-primary" href="newgoal.html">Back to the form</a>
+                <a class="btn btn-primary" href="newgoal.html">Back to the form</a>
             <?php } ?>
         </section>
     </main>

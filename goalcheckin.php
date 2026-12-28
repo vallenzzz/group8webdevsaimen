@@ -157,48 +157,52 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($goal['goal_title']) ?> - Goal details</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="mygoals.php">[Site name]</a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a class="active" href="mygoals.php">My goals</a>
-            <a href="newgoal.html">Add a goal</a>
-        </nav>
-    </header>
+    <nav class="navbar">
+        <a href="mygoals.php" class="brand">
+            <span class="brand-logo">C</span>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="mygoals.php" class="active">My goals</a></li>
+            <li><a href="newgoal.html">Add a goal</a></li>
+        </ul>
+    </nav>
 
-    <main class="page">
-        <div class="detail-heading">
+    <main class="container">
+        <div class="goal-detail-heading">
             <div>
-                <a class="text-link back-link" href="mygoals.php">My goals</a>
-                <h1><?= h($goal['goal_title']) ?></h1>
+                <a class="btn btn-secondary btn-sm" href="mygoals.php">My goals</a>
+                <h1 class="hero-heading"><?= h($goal['goal_title']) ?></h1>
             </div>
-            <span class="category-badge"><?= h($goal['category']) ?></span>
+            <span class="goal-category"><?= h($goal['category']) ?></span>
         </div>
 
-        <div class="progress-track" role="progressbar"
+        <div class="goal-progress-track" role="progressbar"
              aria-label="Weekly goal progress"
              aria-valuemin="0"
              aria-valuemax="<?= $weeklyTarget ?: 100 ?>"
              aria-valuenow="<?= $weeklyTarget ? min($weeklyCount, $weeklyTarget) : 0 ?>">
             <span style="width: <?= $progress ?>%"></span>
         </div>
-        <p class="progress-label">
+        <p class="subtext">
             <?= $weeklyTarget ? h($weeklyCount) . ' of ' . h($weeklyTarget) . ' this week' : h($weeklyCount) . ' check-ins this week' ?>
         </p>
 
         <?php if ($saved) { ?>
-            <p class="success-message" role="status">Check-in saved.</p>
+            <p class="goal-success" role="status">Check-in saved.</p>
         <?php } ?>
         <?php foreach ($errors as $error) { ?>
-            <p class="error-message" role="alert"><?= h($error) ?></p>
+            <p class="goal-error" role="alert"><?= h($error) ?></p>
         <?php } ?>
 
         <div class="goal-detail-grid">
-            <section class="checkin-panel">
-                <h2>Today's check-in</h2>
-                <form action="goal.php?id=<?= (int) $goal['id'] ?>" method="POST">
+            <section class="goal-detail-panel">
+                <h2 class="section-heading">Today's check-in</h2>
+                <form class="goal-checkin-form" action="goal.php?id=<?= (int) $goal['id'] ?>" method="POST">
                     <input type="hidden" name="goal_id" value="<?= (int) $goal['id'] ?>">
 
                     <label for="what_u_did">What you did</label>
@@ -213,7 +217,7 @@ mysqli_close($conn);
 
                     <fieldset class="mood-field">
                         <legend>Mood, 1 low to 5 good <span class="optional">(optional)</span></legend>
-                        <div class="mood-options">
+                        <div class="goal-mood-options">
                             <?php for ($moodOption = 1; $moodOption <= 5; $moodOption++) { ?>
                                 <label>
                                     <input type="radio" name="mood" value="<?= $moodOption ?>" <?= $formValues['mood'] === (string) $moodOption ? 'checked' : '' ?>>
@@ -226,13 +230,13 @@ mysqli_close($conn);
                     <label for="note">Note <span class="optional">(optional)</span></label>
                     <input type="text" id="note" name="note" maxlength="100" placeholder="How did this feel?" value="<?= h($formValues['note']) ?>">
 
-                    <button class="button button-primary save-checkin" type="submit">Save check-in</button>
+                    <button class="btn btn-primary" type="submit">Save check-in</button>
                 </form>
             </section>
 
             <div class="goal-detail-side">
-                <section class="detail-panel">
-                    <h2>About this goal</h2>
+                <section class="goal-detail-panel">
+                    <h2 class="section-heading">About this goal</h2>
                     <dl class="goal-facts">
                         <div><dt>Target</dt><dd><?= h($goal['target']) ?></dd></div>
                         <div><dt>Frequency</dt><dd><?= h($goal['frequency']) ?></dd></div>
@@ -244,23 +248,23 @@ mysqli_close($conn);
                     <?php } ?>
                 </section>
 
-                <section class="detail-panel recent-panel">
-                    <h2>Recent check-ins</h2>
+                <section class="goal-detail-panel">
+                    <h2 class="section-heading">Recent check-ins</h2>
                     <?php if (!$recentCheckins) { ?>
-                        <p class="muted-copy">Your saved check-ins will appear here.</p>
+                        <p class="subtext">Your saved check-ins will appear here.</p>
                     <?php } else { ?>
-                        <ul class="recent-checkins">
+                        <ul class="goal-recent-checkins">
                             <?php foreach ($recentCheckins as $checkin) { ?>
                                 <li>
-                                    <div>
+                                    <div class="goal-recent-meta">
                                         <time datetime="<?= h($checkin['checkin_date']) ?>"><?= h(date('d M', strtotime($checkin['checkin_date']))) ?></time>
-                                        <span class="recent-status"><?= h($checkin['what_u_did']) ?>, <?= (int) $checkin['minutes'] ?> minutes</span>
+                                        <span><?= h($checkin['what_u_did']) ?>, <?= (int) $checkin['minutes'] ?> minutes</span>
                                     </div>
                                     <?php if ($checkin['mood'] !== null) { ?>
-                                        <span class="recent-mood">Mood <?= (int) $checkin['mood'] ?>/5</span>
+                                        <span class="subtext">Mood <?= (int) $checkin['mood'] ?>/5</span>
                                     <?php } ?>
                                     <?php if (!empty($checkin['note'])) { ?>
-                                        <p><?= h($checkin['note']) ?></p>
+                                        <p class="goal-recent-note"><?= h($checkin['note']) ?></p>
                                     <?php } ?>
                                 </li>
                             <?php } ?>

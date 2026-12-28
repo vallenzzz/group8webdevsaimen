@@ -66,31 +66,38 @@ function h($value)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My goals</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="mygoals.php">[Site name]</a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a class="active" href="mygoals.php">My goals</a>
-            <a href="newgoal.html">Add a goal</a>
-        </nav>
-    </header>
+    <nav class="navbar">
+        <a href="mygoals.php" class="brand">
+            <span class="brand-logo">C</span>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="mygoals.php" class="active">My goals</a></li>
+            <li><a href="newgoal.html">Add a goal</a></li>
+        </ul>
+    </nav>
 
-    <main class="page">
-        <div class="page-heading">
-            <h1>My goals</h1>
-            <a class="button button-primary" href="newgoal.html">Add a goal</a>
+    <main class="container">
+        <div class="toolbar">
+            <h1 class="hero-heading">My goals</h1>
+            <a class="btn btn-primary" href="newgoal.html">Add a goal</a>
         </div>
 
-        <aside class="quote-banner">Small steps, every day, add up.</aside>
+        <aside class="section-box goal-quote">
+            <span class="accent-tag">A gentle reminder</span>
+            <p>Small steps, every day, add up.</p>
+        </aside>
 
-        <form class="filters" method="GET" action="mygoals.php">
-            <label>
+        <form class="goal-filter-bar" method="GET" action="mygoals.php">
+            <label class="form-group">
                 <span>Search</span>
                 <input type="search" name="search" placeholder="Search by title" value="<?= h($search) ?>">
             </label>
-            <label>
+            <label class="form-group">
                 <span>Category</span>
                 <select name="category">
                     <option value="">All categories</option>
@@ -99,7 +106,7 @@ function h($value)
                     <?php } ?>
                 </select>
             </label>
-            <label>
+            <label class="form-group">
                 <span>Status</span>
                 <select name="status">
                     <option value="">All goals</option>
@@ -107,7 +114,7 @@ function h($value)
                     <option value="past-target" <?= $statusFilter === 'past-target' ? 'selected' : '' ?>>Past target date</option>
                 </select>
             </label>
-            <label>
+            <label class="form-group">
                 <span>Sort by</span>
                 <select name="sort">
                     <option value="target_date" <?= $sort === 'target_date' ? 'selected' : '' ?>>Target date</option>
@@ -115,34 +122,34 @@ function h($value)
                     <option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>Title</option>
                 </select>
             </label>
-            <button class="button button-filter" type="submit">Apply filters</button>
+            <button class="btn btn-secondary" type="submit">Apply filters</button>
         </form>
 
         <?php if (!$goals) { ?>
-            <section class="empty-state">
-                <h2>No goals found</h2>
-                <p>Add a goal or change your filters to see it here.</p>
-                <a class="button button-primary" href="newgoal.html">Add a goal</a>
+            <section class="section-box goal-empty-state">
+                <h2 class="section-heading">No goals found</h2>
+                <p class="subtext">Add a goal or change your filters to see it here.</p>
+                <a class="btn btn-primary" href="newgoal.html">Add a goal</a>
             </section>
         <?php } else { ?>
             <section class="goal-grid" aria-label="Your goals">
                 <?php foreach ($goals as $goal) { ?>
-                    <article class="goal-card">
-                        <span class="category-badge"><?= h($goal['category']) ?></span>
-                        <h2><?= h($goal['goal_title']) ?></h2>
+                    <article class="api-card goal-card">
+                        <span class="goal-category"><?= h($goal['category']) ?></span>
+                        <h2 class="card-title goal-card-title"><?= h($goal['goal_title']) ?></h2>
                         <?php if ($goal['target'] !== '') { ?>
-                            <p class="goal-target"><?= h($goal['target']) ?></p>
+                            <p class="subtext"><?= h($goal['target']) ?></p>
                         <?php } ?>
                         <?php if ($goal['frequency'] !== '') { ?>
-                            <p class="goal-frequency"><?= h($goal['frequency']) ?></p>
+                            <p class="subtext"><?= h($goal['frequency']) ?></p>
                         <?php } ?>
-                        <p class="goal-date">
+                        <p class="subtext">
                             <?= $goal['target_date'] ? 'Target date: ' . h($goal['target_date']) : 'No target date set' ?>
                         </p>
                         <?php if (!empty($goal['why_matters'])) { ?>
                             <p class="goal-reason"><?= h($goal['why_matters']) ?></p>
                         <?php } ?>
-                        <a class="button button-primary goal-card-action" href="goal.php?id=<?= (int) $goal['id'] ?>">View goal &amp; check in</a>
+                        <a class="btn btn-primary" href="goal.php?id=<?= (int) $goal['id'] ?>">View goal &amp; check in</a>
                     </article>
                 <?php } ?>
             </section>

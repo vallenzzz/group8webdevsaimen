@@ -1,17 +1,20 @@
 <?php
-$db_server = 'localhost';
-$db_user = 'root';
-$db_pass = '';
-$db_name = 'calmcampus';
-$database_error = null;
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+// Database connection parameters (SEMUA)
+$host = "localhost";
+$user = "root";
+$pass = "";
+$dbname = "calmcampus_db";
 
-$conn = mysqli_connect($db_server, $db_user, $db_pass, $db_name);
-
+$conn = new mysqli($host, $user, $pass, $dbname);
 if (!$conn) {
     $database_error = mysqli_connect_error();
 } else {
     mysqli_set_charset($conn, 'utf8mb4');
 
+    //This one part azad
     $goalsTable = "CREATE TABLE IF NOT EXISTS goals (
         id INT AUTO_INCREMENT PRIMARY KEY,
         goal_title VARCHAR(100) NOT NULL,
@@ -67,5 +70,13 @@ if (!$conn) {
             }
         }
     }
+}
+
+// Demo session fallback until connected to team login.php
+if (!isset($_SESSION['user_id'])) {
+    $_SESSION['user_id'] = 1;
+    $_SESSION['full_name'] = "Aishah Nabilah";
+    $_SESSION['matric_no'] = "CA24039";
+    $_SESSION['role'] = "student";
 }
 ?>
