@@ -1,9 +1,17 @@
 <?php
-require_once __DIR__ . '/database.php';
+$host = "localhost";
+$user = "root";
+$pass = "";
+$dbname = "calmcampus";
 
-if (!$conn || $database_error !== null) {
-    die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
+$conn = new mysqli($host, $user, $pass, $dbname);
+
+if (!$conn) {
+    $database_error = mysqli_connect_error();
 }
+//if (!$conn || $database_error !== null) {
+  //  die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
+//}
 
 $search = trim($_GET['search'] ?? '');
 $categoryFilter = trim($_GET['category'] ?? '');

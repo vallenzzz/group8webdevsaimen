@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $host = "localhost";
 $user = "root";
 $pass = "";
-$dbname = "calmcampus_db";
+$dbname = "calmcampus";
 
 $conn = new mysqli($host, $user, $pass, $dbname);
 if (!$conn) {
