@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= $saved ? 'Goal saved' : 'Unable to save goal' ?></title>
-    <link rel="stylesheet" href="cssgoaltracker.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header class="site-header">
