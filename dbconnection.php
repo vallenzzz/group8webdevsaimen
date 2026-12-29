@@ -7,10 +7,11 @@ $host = "localhost";
 $user = "root";
 $pass = "";
 $dbname = "calmcampus";
+$database_error = null;
 
 $conn = new mysqli($host, $user, $pass, $dbname);
-if (!$conn) {
-    $database_error = mysqli_connect_error();
+if ($conn->connect_errno) {
+    $database_error = $conn->connect_error;
 } else {
     mysqli_set_charset($conn, 'utf8mb4');
 

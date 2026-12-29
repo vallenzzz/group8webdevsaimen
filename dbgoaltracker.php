@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     }
 
     if (!$errors) {
-        require_once __DIR__ . '/database.php';
+        require_once __DIR__ . '/dbconnection.php';
         if (!$conn || $database_error !== null) {
             $errors[] = 'Unable to connect to the goal database: ' . ($database_error ?? 'Database connection failed.');
         } else {

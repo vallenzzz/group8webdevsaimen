@@ -11,7 +11,7 @@ if (!$goalId || $goalId < 1) {
     die('A valid goal ID is required.');
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/dbconnection.php';
 if (!$conn || $database_error !== null) {
     die('Unable to load goal data: ' . h($database_error ?? 'Database connection failed.'));
 }
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 mysqli_stmt_close($statement);
                 mysqli_close($conn);
-                header('Location: goal.php?id=' . $goalId . '&saved=1');
+                header('Location: goalcheckin.php?id=' . $goalId . '&saved=1');
                 exit;
             }
             mysqli_stmt_close($statement);
@@ -202,7 +202,7 @@ mysqli_close($conn);
         <div class="goal-detail-grid">
             <section class="goal-detail-panel">
                 <h2 class="section-heading">Today's check-in</h2>
-                <form class="goal-checkin-form" action="goal.php?id=<?= (int) $goal['id'] ?>" method="POST">
+                <form class="goal-checkin-form" action="goalcheckin.php?id=<?= (int) $goal['id'] ?>" method="POST">
                     <input type="hidden" name="goal_id" value="<?= (int) $goal['id'] ?>">
 
                     <label for="what_u_did">What you did</label>

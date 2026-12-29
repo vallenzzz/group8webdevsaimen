@@ -1,17 +1,8 @@
 <?php
-$host = "localhost";
-$user = "root";
-$pass = "";
-$dbname = "calmcampus";
-
-$conn = new mysqli($host, $user, $pass, $dbname);
-
-if (!$conn) {
-    $database_error = mysqli_connect_error();
+require_once __DIR__ . '/dbconnection.php';
+if (!$conn || $database_error !== null) {
+    die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
 }
-//if (!$conn || $database_error !== null) {
-  //  die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
-//}
 
 $search = trim($_GET['search'] ?? '');
 $categoryFilter = trim($_GET['category'] ?? '');
@@ -97,7 +88,8 @@ function h($value)
 
         <aside class="section-box goal-quote">
             <span class="accent-tag">A gentle reminder</span>
-            <p>Small steps, every day, add up.</p>
+            <p id="goalQuoteText">Loading a gentle reminder...</p>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshGoalQuote">New quote</button>
         </aside>
 
         <form class="goal-filter-bar" method="GET" action="mygoals.php">
@@ -157,11 +149,38 @@ function h($value)
                         <?php if (!empty($goal['why_matters'])) { ?>
                             <p class="goal-reason"><?= h($goal['why_matters']) ?></p>
                         <?php } ?>
-                        <a class="btn btn-primary" href="goal.php?id=<?= (int) $goal['id'] ?>">View goal &amp; check in</a>
+                        <a class="btn btn-primary" href="goalcheckin.php?id=<?= (int) $goal['id'] ?>">View goal &amp; check in</a>
                     </article>
                 <?php } ?>
             </section>
         <?php } ?>
     </main>
+    <script>
+        async function fetchGoalQuote() {
+            const quoteElement = document.getElementById("goalQuoteText");
+
+            try {
+                const response = await fetch("https://zenquotes.io/api/today", { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error("Quote API request failed");
+                }
+
+                const quotes = await response.json();
+                if (!Array.isArray(quotes) || !quotes[0]?.q) {
+                    throw new Error("Invalid quote response");
+                }
+
+                quoteElement.textContent = `"${quotes[0].q}"`;
+                if (quotes[0].a) {
+                    quoteElement.textContent += ` - ${quotes[0].a}`;
+                }
+            } catch (error) {
+                quoteElement.textContent = "Small steps, every day, add up.";
+            }
+        }
+
+        document.getElementById("refreshGoalQuote").addEventListener("click", fetchGoalQuote);
+        fetchGoalQuote();
+    </script>
 </body>
 </html>
