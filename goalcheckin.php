@@ -212,7 +212,7 @@ mysqli_close($conn);
                         <?php } ?>
                     </select>
 
-                    <label for="minutes">Minutes</label>
+                    <label for="minutes">Minutes/Distance</label>
                     <input type="number" id="minutes" name="minutes" min="0" max="1440" value="<?= h($formValues['minutes']) ?>" required>
 
                     <fieldset class="mood-field">
