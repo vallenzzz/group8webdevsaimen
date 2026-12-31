@@ -1,0 +1,194 @@
+//Adriana
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Quick Reset | Calm Campus</title>
+
+    <link rel="stylesheet" href="calm-campus-extra.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="cc-header">
+
+        <a class="cc-brand" href="mainpage.html">
+            <span class="cc-mark">✦</span>
+            Calm Campus
+        </a>
+
+        <nav class="cc-nav" aria-label="Main navigation">
+            <a href="mainpage.html">Home</a>
+            <a href="self-care-guides.html">Self-Care Guides</a>
+            <a href="journal_list.html">Daily Journal</a>
+            <a href="mygoals.php">Goal Tracker</a>
+        </nav>
+
+        <div class="cc-header-actions">
+
+            <a class="cc-profile-link"
+               href="user-dashboard.php"
+               aria-label="Open student dashboard"
+               title="Student dashboard">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="9" r="3"></circle>
+                    <path d="M6.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"></path>
+                </svg>
+
+            </a>
+
+            <a class="cc-btn light" href="login.html">Log in</a>
+            <a class="cc-btn" href="register.html">Register</a>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="cc-wrap cc-page" style="text-align: center;">
+
+        <span class="cc-eyebrow">
+            A quick reset
+        </span>
+
+        <h1 class="cc-page-title">
+            One minute to come back to yourself.
+        </h1>
+
+        <p class="cc-muted">
+            Relax your shoulders. Follow the circle and breathe gently.
+            Stop if you feel uncomfortable.
+        </p>
+
+        <div class="breath" id="circle">
+            Ready
+        </div>
+
+        <h2 id="instruction">
+            Take a comfortable breath
+        </h2>
+
+        <p id="count" class="cc-muted">
+            60 seconds
+        </p>
+
+        <button class="cc-btn" id="start">
+            Begin breathing
+        </button>
+
+    </main>
+
+
+    <!-- Breathing Exercise Script -->
+    <script>
+
+        let timer;
+        let remaining = 60;
+        let phase = 0;
+
+        const circle = document.getElementById("circle");
+        const instruction = document.getElementById("instruction");
+        const count = document.getElementById("count");
+        const startButton = document.getElementById("start");
+
+
+        startButton.onclick = function () {
+
+            clearInterval(timer);
+
+            remaining = 60;
+            phase = 0;
+
+            startButton.textContent = "Restart";
+
+
+            function tick() {
+
+                count.textContent = remaining + " seconds remaining";
+
+                if (remaining <= 0) {
+
+                    clearInterval(timer);
+
+                    instruction.textContent = "Well done. Take your time.";
+                    circle.textContent = "♡";
+                    circle.classList.remove("go");
+
+                    return;
+                }
+
+
+                let p = phase % 8;
+
+                if (p < 4) {
+
+                    instruction.textContent = "Breathe in slowly";
+
+                    circle.classList.add("go");
+                    circle.textContent = "Breathe in";
+
+                } else {
+
+                    instruction.textContent = "Breathe out slowly";
+
+                    circle.classList.remove("go");
+                    circle.textContent = "Breathe out";
+
+                }
+
+                phase++;
+                remaining--;
+
+            }
+
+
+            tick();
+
+            timer = setInterval(tick, 1000);
+
+        };
+
+    </script>
+
+
+    <!-- Active Navigation Script -->
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const currentPage = (
+                window.location.pathname.split("/").pop()
+                || "mainpage.html"
+            ).toLowerCase();
+
+
+            document.querySelectorAll(".cc-nav a").forEach(function (link) {
+
+                const linkPage = link.getAttribute("href")
+                    .split("?")[0]
+                    .split("#")[0]
+                    .toLowerCase();
+
+
+                if (linkPage === currentPage) {
+
+                    link.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+
+                }
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

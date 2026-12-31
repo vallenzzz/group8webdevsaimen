@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>CalmCampus</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -30,5 +31,106 @@
             </div>
         </section>
     </main>
+=======
+    <title>CalmCampus | Student Wellbeing</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="cc-header">
+    <a class="cc-brand" href="mainpage.html"><span class="cc-mark">✦</span>Calm Campus</a>
+    <nav class="cc-nav" aria-label="Main navigation">
+        <a href="mainpage.html">Home</a>
+        <a href="self-care-guides.html">Self-Care Guides</a>
+        <a href="journal_list.html">Daily Journal</a>
+        <a href="mygoals.php">Goal Tracker</a>
+    </nav>
+    <div class="cc-header-actions">
+        <a class="cc-profile-link" href="user-dashboard.php" aria-label="Open student dashboard" title="Student dashboard">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3"></circle><path d="M6.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"></path></svg>
+        </a>
+        <a class="cc-btn light" href="login.html">Log in</a>
+        <a class="cc-btn" href="register.html">Register</a>
+    </div>
+</header>
+
+    <main>
+        <section class="cc-hero">
+            <div class="cc-hero-inner">
+                <span class="cc-eyebrow">✧ A softer place to land</span>
+                <h1>Campus life is a lot. <em>You don't have to be.</em></h1>
+                <p class="cc-lead">
+                    Practical, student-friendly self-care guides for the moments when everything feels too loud, too fast, or simply too much.
+                </p>
+                <p class="cc-hero-actions">
+                    <a class="cc-btn" href="self-care-guides.html">Explore the guides →</a>
+                    <a class="cc-btn light" href="breathing.html">◉ Take a 60-second pause</a>
+                </p>
+            </div>
+
+            <div class="cc-hero-art">
+                <div class="cc-reminder">
+                    <span class="cc-eyebrow">Today's reminder</span><br>
+                    You are allowed to take up space and take a break.
+                </div>
+            </div>
+        </section>
+
+        <section class="cc-section cc-wrap">
+            <span class="cc-eyebrow">Start where you are</span>
+            <h2>What do you need today?</h2>
+            <p class="cc-muted">
+                No pressure to fix everything. Pick one small thing that feels possible right now.
+            </p>
+
+            <div class="cc-grid">
+                <article class="cc-card">
+                    <div class="cc-icon">✿</div>
+                    <h3>Quiet an anxious mind</h3>
+                    <p>Simple grounding tools for when your thoughts feel louder than the room.</p>
+                    <a class="cc-link" href="self-care-guides.html#anxiety">Read guide →</a>
+                </article>
+
+                <article class="cc-card">
+                    <div class="cc-icon">☾</div>
+                    <h3>Rest without the guilt</h3>
+                    <p>Build a wind-down routine that works around classes, work and campus life.</p>
+                    <a class="cc-link" href="self-care-guides.html#sleep">Read guide →</a>
+                </article>
+
+                <article class="cc-card">
+                    <div class="cc-icon">✧</div>
+                    <h3>Reset after a hard day</h3>
+                    <p>A gentle check-in to name what happened and decide what you need next.</p>
+                    <a class="cc-link" href="self-care-guides.html#stress">Read guide →</a>
+                </article>
+            </div>
+
+            <div class="cc-banner">
+                <span class="cc-eyebrow">You don't have to do it alone</span>
+                <h2>Support is part of taking care of yourself.</h2>
+                <p>Connect with campus counselling support and request a private session.</p>
+                <a class="cc-btn light" href="support.html">Find support →</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="cc-footer">
+        Calm Campus · Student wellbeing matters. Take one small step at a time.
+    </footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const currentPage = (window.location.pathname.split("/").pop() || "mainpage.html").toLowerCase();
+    document.querySelectorAll(".cc-nav a").forEach(function (link) {
+        const linkPage = link.getAttribute("href").split("?")[0].split("#")[0].toLowerCase();
+        if (linkPage === currentPage) {
+            link.classList.add("active");
+            link.setAttribute("aria-current", "page");
+        }
+    });
+});
+</script>
+
+>>>>>>> 9729657e923dbfc71b6f42f813bbe2a7a1801278
 </body>
 </html>

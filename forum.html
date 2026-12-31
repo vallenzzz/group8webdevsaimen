@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Support Forum</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="reddit-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="reddit-left">
+            <div class="sidebar-card">
+                <p class="sidebar-title">FEEDS</p>
+                <button class="side-link active" id="btn-home" onclick="changeFeed('home', this)"> Home</button>
+                <button class="side-link" id="btn-popular" onclick="changeFeed('popular', this)">Popular</button>
+                <button class="side-link" id="btn-mine" onclick="changeFeed('mine', this)"> My Posts</button>
+
+                <hr class="side-divider">
+
+                <p class="sidebar-title">CATEGORY</p>
+                <button class="side-link" onclick="changeCategory('Academic Stress', this)">Academic Stress</button>
+                <button class="side-link" onclick="changeCategory('Anxiety', this)">Anxiety</button>
+                <button class="side-link" onclick="changeCategory('Loneliness', this)">Loneliness</button>
+                <button class="side-link" onclick="changeCategory('Positive Wins', this)">Positive Wins</button>
+            </div>
+        </aside>
+
+        <!-- MIDDLE COLUMN -->
+        <main class="reddit-center">
+
+            <!-- Search Bar -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search student stories, topics, or keywords..." onkeyup="renderPosts()">
+            </div>
+
+            <!-- Forum Purpose Box -->
+            <div class="section-box accent-border" style="margin-bottom: 20px;">
+                <span class="accent-tag">SDG 3 &bull; SAFE STUDENT SPACE</span>
+                <h1 class="hero-heading" style="font-size: 24px;">What is this forum for?</h1>
+                <p class="subtext" style="margin-bottom: 0;">
+                    This is a safe, judgment-free peer support space for UMPSA students. Share your academic stress, vent anonymously about personal burdens, or click into any post to leave encouraging replies.
+                </p>
+            </div>
+
+            <!-- Clean Posts Feed -->
+            <div class="journal-list" id="forumFeed">
+                <p class="subtext">Loading student stories...</p>
+            </div>
+
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="reddit-right">
+
+            <div class="section-box" style="padding: 20px; margin-bottom: 18px;">
+                <span class="accent-tag">LET IT OUT</span>
+                <h3 class="card-title" style="margin-bottom: 8px;">Need someone to listen?</h3>
+                <p class="subtext" style="font-size: 13px; margin-bottom: 14px;">
+                    Post with your name or stay 100% anonymous. You don't have to carry it alone.
+                </p>
+                <a href="forum_create.html" class="btn btn-primary" style="width: 100%; text-align: center;">+ Share a Burden</a>
+            </div>
+
+             <div class="section-box" style="padding: 20px; margin-bottom: 18px;">
+                <span class="accent-tag">COMMUNITY RULES</span>
+                <p style="font-size: 13px; color: #4A635B; margin-bottom: 8px;">1. Be kind &amp; empathetic</p>
+                <p style="font-size: 13px; color: #4A635B; margin-bottom: 8px;">2. Respect student anonymity</p>
+                <p style="font-size: 13px; color: #4A635B;">3. No hate speech or bullying</p>
+            </div>
+
+            <div class="api-card">
+                <span class="accent-tag">URGENT SUPPORT</span>
+                <p style="font-size: 13px; margin-top: 4px;">
+                    UMPSA Counselling Unit (Pekan/Gambang) or Befrienders KL: <strong>03-7627 2929</strong>.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <script src="layout.js"></script>
+        <script>
+        let allPosts = [];
+        let currentFeed = "home";
+        let currentCategory = "All";
+
+        function fetchForumData() {
+            fetch("forum_api.php?action=list&feed=" + currentFeed + "&category=" + encodeURIComponent(currentCategory))
+                .then(res => res.json())
+                .then(data => {
+                    if (data.error === "not_logged_in") {
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    allPosts = data.posts;
+                    renderPosts();
+                });
+        }
+
+        function changeFeed(feedType, btnElement) {
+            currentFeed = feedType;
+            currentCategory = "All";
+            highlightSidebar(btnElement);
+            fetchForumData();
+        }
+
+        function changeCategory(categoryName, btnElement) {
+            currentFeed = "home";
+            currentCategory = categoryName;
+            highlightSidebar(btnElement);
+            fetchForumData();
+        }
+
+        function highlightSidebar(activeBtn) {
+            document.querySelectorAll(".side-link").forEach(btn => btn.classList.remove("active"));
+            activeBtn.classList.add("active");
+        }
+
+        function renderPosts() {
+            const keyword = document.getElementById("searchInput").value.toLowerCase();
+            const feed = document.getElementById("forumFeed");
+            feed.innerHTML = "";
+
+            const filtered = allPosts.filter(post =>
+                post.title.toLowerCase().includes(keyword) ||
+                post.content.toLowerCase().includes(keyword) ||
+                post.category.toLowerCase().includes(keyword)
+            );
+
+            if (filtered.length === 0) {
+                feed.innerHTML = '<div class="section-box"><p class="subtext">No stories found. Click "+ Share a Burden" on the right to start!</p></div>';
+                return;
+            }
+
+            filtered.forEach(post => {
+                // Define hugClass and hugLabel INSIDE forEach where 'post' exists
+                let hugClass = post.has_hugged ? "btn-primary" : "btn-accent";
+                let hugLabel = post.has_hugged ? "Hugged" : "Hug";
+
+                let deleteBtn = post.is_owner
+                    ? `<a href="forum_api.php?action=delete&id=${post.post_id}" class="btn btn-sm btn-danger" onclick="return confirm('Delete your post?')">Delete</a>`
+                    : "";
+
+                feed.innerHTML += `
+                    <div class="journal-card" style="cursor: pointer;" onclick="window.location.href='forum_view.html?id=${post.post_id}'">
+                        <div class="card-header">
+                            <div>
+                                <small style="color: #4A635B;"><strong>${post.author_name}</strong> &bull; ${post.created_at}</small>
+                                <h3 class="card-title" style="margin-top: 4px;">${post.title}</h3>
+                            </div>
+                            <span class="badge-mood">${post.category}</span>
+                        </div>
+
+                        <p style="margin: 12px 0;">${post.content}</p>
+
+                        <div class="card-actions" style="justify-content: space-between; align-items: center;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <a href="forum_api.php?action=support&id=${post.post_id}" class="btn btn-sm ${hugClass}" onclick="event.stopPropagation();">
+                                    <img src="images/hug.png" alt="" class="btn-icon"> ${hugLabel} (${post.support_count})
+                                </a>
+                                <a href="forum_view.html?id=${post.post_id}" class="btn btn-sm btn-secondary">
+                                    <img src="images/reply.png" alt="" class="btn-icon"> Reply (${post.reply_count})
+                                </a>
+                                <span style="font-size: 13px; color: #4A635B; margin-left: 6px;">
+                                    <img src="images/view.png" alt="" class="btn-icon"> ${post.view_count} views
+                                </span>
+                            </div>
+                            <div onclick="event.stopPropagation();">${deleteBtn}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        fetchForumData();
+    </script>
+
+
+</body>
+</html>
+

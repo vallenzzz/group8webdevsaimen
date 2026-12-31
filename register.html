@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Calm Campus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="cc-auth-page">
+        <section class="cc-auth-card">
+            <span class="cc-eyebrow">Create your account</span>
+            <h1>Join Calm Campus.</h1>
+            <p class="cc-muted">Create a student account to access your wellbeing space and request counselling support.</p>
+
+            <div id="registerMessage" class="cc-auth-message" role="alert" hidden></div>
+
+            <form action="register.php" method="POST" id="registerForm">
+                <label for="full_name">Full name</label>
+                <input type="text" id="full_name" name="full_name" autocomplete="name" maxlength="100" required>
+
+                <label for="matric_no">Matric number</label>
+                <input type="text" id="matric_no" name="matric_no" autocomplete="off" maxlength="30" required>
+
+                <label for="email">Student email</label>
+                <input type="email" id="email" name="email" placeholder="name@student.umpsa.edu.my" autocomplete="email" maxlength="150" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+
+                <label for="confirm_password">Confirm password</label>
+                <input type="password" id="confirm_password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+
+                <button class="cc-btn" type="submit">Create account</button>
+            </form>
+
+            <p class="cc-auth-foot">Already have an account? <a href="login.html">Log in</a></p>
+        </section>
+    </main>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const messageBox = document.getElementById('registerMessage');
+        const messages = {
+            exists: 'This email or matric number is already registered.',
+            mismatch: 'Your passwords do not match.',
+            invalid: 'Please check your details and try again.',
+            failed: 'Registration could not be completed. Please try again.'
+        };
+        const error = params.get('error');
+        if (error && messages[error]) {
+            messageBox.textContent = messages[error];
+            messageBox.hidden = false;
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function (event) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            if (password !== confirmPassword) {
+                event.preventDefault();
+                messageBox.textContent = messages.mismatch;
+                messageBox.hidden = false;
+            }
+        });
+    </script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const currentPage = (window.location.pathname.split("/").pop() || "mainpage.html").toLowerCase();
+        document.querySelectorAll(".cc-nav a").forEach(function (link) {
+            const linkPage = link.getAttribute("href").split("?")[0].split("#")[0].toLowerCase();
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+                link.setAttribute("aria-current", "page");
+            }
+        });
+    });
+    </script>
+
+    <script src="layout.js"></script>
+
+</body>
+</html>

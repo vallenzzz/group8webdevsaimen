@@ -1,0 +1,199 @@
+//Adriana
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Request a Session | Calm Campus</title>
+
+    <link rel="stylesheet" href="calm-campus-extra.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="cc-header">
+
+        <a class="cc-brand" href="mainpage.html">
+            <span class="cc-mark">✦</span>
+            Calm Campus
+        </a>
+
+        <nav class="cc-nav" aria-label="Main navigation">
+            <a href="mainpage.html">Home</a>
+            <a href="self-care-guides.html">Self-Care Guides</a>
+            <a href="journal_list.html">Daily Journal</a>
+            <a href="mygoals.php">Goal Tracker</a>
+        </nav>
+
+        <div class="cc-header-actions">
+
+            <a class="cc-profile-link"
+               href="user-dashboard.php"
+               aria-label="Open student dashboard"
+               title="Student dashboard">
+
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="9" r="3"></circle>
+                    <path d="M6.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"></path>
+                </svg>
+
+            </a>
+
+            <a class="cc-btn light" href="login.html">Log in</a>
+            <a class="cc-btn" href="register.html">Register</a>
+
+        </div>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="cc-wrap cc-page">
+
+        <span class="cc-eyebrow">Request a session</span>
+
+        <h1 class="cc-page-title">
+            Book a counselling session.
+        </h1>
+
+        <p class="cc-muted">
+            Share only what you are comfortable with.
+            Your request will be saved for the counselling team to review.
+        </p>
+
+
+        <!-- Booking Form -->
+        <form class="cc-form"
+              action="booking-submit.php"
+              method="POST">
+
+            <!-- Counsellor -->
+            <label for="counsellor">Counsellor</label>
+
+            <select id="counsellor"
+                    name="counsellor_name"
+                    required>
+
+                <option value="">Select a counsellor</option>
+                <option>Elena Ruiz</option>
+                <option>Jordan Lee</option>
+                <option>Maya Patel</option>
+
+            </select>
+
+
+            <!-- Preferred Date -->
+            <label for="date">Preferred date</label>
+
+            <input id="date"
+                   type="date"
+                   name="session_date"
+                   required>
+
+
+            <!-- Preferred Time -->
+            <label for="time">Preferred time</label>
+
+            <select id="time"
+                    name="session_time"
+                    required>
+
+                <option value="">Select a time</option>
+                <option value="09:00">9:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="14:00">2:00 PM</option>
+                <option value="15:00">3:00 PM</option>
+                <option value="16:00">4:00 PM</option>
+
+            </select>
+
+
+            <!-- Session Mode -->
+            <label for="mode">Session mode</label>
+
+            <select id="mode"
+                    name="session_mode"
+                    required>
+
+                <option value="In person">In person</option>
+                <option value="Video call">Video call</option>
+
+            </select>
+
+
+            <!-- Reason for Counselling -->
+            <label for="reason">
+                What would you like support with? (optional)
+            </label>
+
+            <textarea id="reason"
+                      name="reason"
+                      maxlength="1000"
+                      placeholder="You can briefly share what you would like to discuss..."></textarea>
+
+
+            <p class="cc-muted" style="font-size: 12px;">
+                Submitting this form sends a request, not a confirmed
+                appointment. The counselling team must confirm availability.
+            </p>
+
+
+            <!-- Submit Button -->
+            <button class="cc-btn peach" type="submit">
+                Request this session
+            </button>
+
+        </form>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="cc-footer">
+        Calm Campus · Your privacy matters.
+    </footer>
+
+
+    <!-- Date Validation -->
+    <script>
+        const dateInput = document.getElementById("date");
+
+        dateInput.min = new Date().toISOString().slice(0, 10);
+    </script>
+
+
+    <!-- Active Navigation -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const currentPage = (
+                window.location.pathname.split("/").pop()
+                || "mainpage.html"
+            ).toLowerCase();
+
+            document.querySelectorAll(".cc-nav a").forEach(function (link) {
+
+                const linkPage = link.getAttribute("href")
+                    .split("?")[0]
+                    .split("#")[0]
+                    .toLowerCase();
+
+                if (linkPage === currentPage) {
+
+                    link.classList.add("active");
+                    link.setAttribute("aria-current", "page");
+
+                }
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

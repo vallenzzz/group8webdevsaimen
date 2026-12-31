@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,7 +15,7 @@
             <li><a href="journal_list.html" class="active">My Journal</a></li>
             <li><a href="journal_add.html">+ Write New Entry</a></li>
         </ul>
-        <div class="user-pill">Aishah • Student (CB23045)</div>
+        <div class="user-pill" id="userPill">Aishah • Student (CA24039)</div>
     </nav>
 
     <main class="container">
@@ -53,6 +54,7 @@
                 <a href="journal_add.html" class="btn btn-primary">+ Write New Entry</a>
             </div>
             <div class="alert alert-success" id="statusAlert"></div>
+            <div class="alert alert-error" id="errorAlert"></div>
 
             <div class="filter-bar">
                 <input type="text" id="searchInput" placeholder="Search by title or keyword...">
@@ -91,13 +93,26 @@
     <script>
         let pendingDeleteId = null;
         const msg = new URLSearchParams(window.location.search).get("msg");
-        if (msg === "added") showStatus("New journal entry saved successfully!");
-        if (msg === "updated") showStatus("Journal entry updated successfully!");
+        if (msg === "added") showStatus("New journal entry saved to database!");
+        if (msg === "updated") showStatus("Journal entry updated in database!");
 
         function showStatus(text) {
             const box = document.getElementById("statusAlert");
             box.textContent = text;
             box.style.display = "block";
+        }
+        function showError(text) {
+            const box = document.getElementById("errorAlert");
+            box.textContent = text;
+            box.style.display = "block";
+        }
+
+        async function loadUser() {
+            const res = await apiMe();
+            if (res.ok && res.user) {
+                const matric = res.user.matric_no ? ` (${res.user.matric_no})` : "";
+                document.getElementById("userPill").textContent = `${res.user.full_name} • ${res.user.role}${matric}`;
+            }
         }
 
         async function fetchTip() {
@@ -124,50 +139,43 @@
         fetchTip();
         fetchWeather();
 
-        function render() {
-            const list = getJournals();
-            const search = document.getElementById("searchInput").value.trim().toLowerCase();
+        async function render() {
+            const search = document.getElementById("searchInput").value.trim();
             const mood = document.getElementById("moodFilter").value;
             const sort = document.getElementById("sortSelect").value;
 
-            document.getElementById("kpiTotal").textContent = list.length;
-            if (list.length > 0) {
-                const counts = {};
-                let sum = 0;
-                list.forEach(j => { counts[j.mood] = (counts[j.mood] || 0) + 1; sum += j.energy; });
-                document.getElementById("kpiMood").textContent = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
-                document.getElementById("kpiEnergy").textContent = `${(sum / list.length).toFixed(1)} / 5`;
-            } else {
-                document.getElementById("kpiMood").textContent = "-";
-                document.getElementById("kpiEnergy").textContent = "0.0 / 5";
+            const data = await apiList({ search, mood, sort });
+            if (!data.ok) {
+                showError(data.error || "Failed to load entries from database.");
+                return;
             }
 
-            let filtered = list.filter(j =>
-                (j.title.toLowerCase().includes(search) || j.content.toLowerCase().includes(search)) &&
-                (mood === "All" || j.mood === mood)
-            );
-            filtered.sort((a, b) => sort === "oldest" ? a.date.localeCompare(b.date) : sort === "energy" ? b.energy - a.energy : b.date.localeCompare(a.date));
+            document.getElementById("kpiTotal").textContent = data.kpi.total;
+            document.getElementById("kpiMood").textContent = data.kpi.top_mood;
+            document.getElementById("kpiEnergy").textContent = `${data.kpi.avg_energy} / 5`;
 
             const listEl = document.getElementById("journalList");
-            if (!filtered.length) {
+            const entries = data.entries || [];
+            if (!entries.length) {
                 listEl.innerHTML = `<p style="color:var(--text-muted);">No journal entries found.</p>`;
                 return;
             }
-            listEl.innerHTML = filtered.map(item => `
+
+            listEl.innerHTML = entries.map(item => `
                 <article class="journal-card">
                     <div class="card-header">
                         <h3 class="card-title">${escapeHTML(item.title)}</h3>
-                        <span class="accent-tag">${escapeHTML(item.date)}</span>
+                        <span class="accent-tag">${escapeHTML(item.entry_date)}</span>
                     </div>
                     <div style="display:flex; gap:8px; margin-bottom:10px;">
                         <span class="badge-mood">Mood: ${escapeHTML(item.mood)}</span>
-                        <span class="badge-energy">Energy: ${item.energy}/5</span>
+                        <span class="badge-energy">Energy: ${item.energy_level}/5</span>
                     </div>
                     <p style="font-size:14px; color:var(--text-muted);">${escapeHTML(item.content)}</p>
                     <div class="card-actions">
-                        <a href="journal_view.html?id=${item.id}" class="btn btn-secondary btn-sm">View</a>
-                        <a href="journal_edit.html?id=${item.id}" class="btn btn-accent btn-sm">Edit</a>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="openDelete(${item.id}, ${JSON.stringify(item.title).replace(/"/g, '&quot;')})">Delete</button>
+                        <a href="journal_view.html?id=${item.journal_id}" class="btn btn-secondary btn-sm">View</a>
+                        <a href="journal_edit.html?id=${item.journal_id}" class="btn btn-accent btn-sm">Edit</a>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="openDelete(${item.journal_id}, ${JSON.stringify(item.title).replace(/"/g, '&quot;')})">Delete</button>
                     </div>
                 </article>
             `).join("");
@@ -178,21 +186,30 @@
             document.getElementById("deleteText").textContent = `Are you sure you want to permanently delete "${title}"?`;
             document.getElementById("deleteModal").style.display = "flex";
         }
-        function closeDeleteModal() { pendingDeleteId = null; document.getElementById("deleteModal").style.display = "none"; }
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById("deleteModal").style.display = "none";
+        }
 
-        document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
-            if (pendingDeleteId !== null) {
-                saveJournals(getJournals().filter(j => j.id !== pendingDeleteId));
-                closeDeleteModal();
-                showStatus("Journal entry deleted successfully.");
-                render();
+        document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+            if (pendingDeleteId === null) return;
+            const res = await apiDelete(pendingDeleteId);
+            closeDeleteModal();
+            if (!res.ok) {
+                showError(res.error || "Failed to delete entry.");
+                return;
             }
+            showStatus("Journal entry deleted from database.");
+            await render();
         });
 
         document.getElementById("searchInput").addEventListener("input", render);
         document.getElementById("moodFilter").addEventListener("change", render);
         document.getElementById("sortSelect").addEventListener("change", render);
+
+        loadUser();
         render();
     </script>
 </body>
 </html>
+

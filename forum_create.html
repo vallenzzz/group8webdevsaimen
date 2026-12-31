@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Share a Burden</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container-narrow">
+        <div class="section-box accent-border">
+            <span class="accent-tag">LET IT OUT</span>
+            <h1 class="hero-heading">Share What's on Your Mind</h1>
+            <p class="subtext">Share your academic stress, vent about personal burdens, or celebrate a small win. Tick anonymous if you prefer privacy.</p>
+
+            <form action="forum_api.php?action=create_post" method="POST">
+                <div class="form-group">
+                    <label>Topic Category *</label>
+                    <select name="category" required>
+                        <option value="Academic Stress">Academic Stress</option>
+                        <option value="Anxiety">Anxiety</option>
+                        <option value="Loneliness">Loneliness</option>
+                        <option value="Positive Wins">Positive Wins</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Title *</label>
+                    <input type="text" name="title" placeholder="e.g., Feeling overwhelmed with FYP deadlines..." required>
+                </div>
+
+                <div class="form-group">
+                    <label>Your Message *</label>
+                    <textarea name="content" placeholder="Write whatever you're going through right now..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label style="font-weight: normal; cursor: pointer;">
+                        <input type="checkbox" name="is_anonymous" value="1" checked>
+                        <strong>Post Anonymously</strong> (Display as "Anonymous Student")
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Post Story</button>
+                <a href="forum.html" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+
+    <script src="layout.js"></script>
+</body>
+</html>

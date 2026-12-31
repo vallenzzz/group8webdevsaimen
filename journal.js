@@ -1,23 +1,64 @@
-const JOURNALS_KEY = "calmcampus_aishah_journal_only";
+const API_URL = "journal_api.php";
 
-function getJournals() {
-    const saved = localStorage.getItem(JOURNALS_KEY);
-    if (!saved) {
-        const defaults = [
-            { id: 101, title: "Morning Walk Before Lab Session", date: "2026-12-14", mood: "Calm", energy: 4, content: "Took a 15-minute walk around campus before class started. Breathing fresh air helped clear my mind." },
-            { id: 102, title: "Group Discussion for CalmCampus", date: "2026-12-13", mood: "Happy", energy: 5, content: "Met with Shah, Adriana, and Azad to align our website modules. Everyone has clear tasks now!" },
-            { id: 103, title: "Balancing Assignments & Rest", date: "2026-12-12", mood: "Stressed", energy: 2, content: "Felt a bit overwhelmed with deadlines this week, so I wrote down a simple checklist." }
-        ];
-        localStorage.setItem(JOURNALS_KEY, JSON.stringify(defaults));
-        return defaults;
+async function apiRequest(url, options = {}) {
+    const res = await fetch(url, {
+        credentials: "same-origin",
+        ...options
+    });
+    const data = await res.json().catch(() => ({
+        ok: false,
+        error: "Invalid JSON response from server."
+    }));
+    if (!res.ok && data.ok === undefined) {
+        return { ok: false, error: `HTTP ${res.status}` };
     }
-    return JSON.parse(saved);
+    return data;
 }
 
-function saveJournals(list) {
-    localStorage.setItem(JOURNALS_KEY, JSON.stringify(list));
+async function apiMe() {
+    return apiRequest(`${API_URL}?action=me`);
+}
+
+async function apiList({ search = "", mood = "All", sort = "newest" } = {}) {
+    const params = new URLSearchParams({ action: "list", search, mood, sort });
+    return apiRequest(`${API_URL}?${params.toString()}`);
+}
+
+async function apiGet(id) {
+    const params = new URLSearchParams({ action: "get", id });
+    return apiRequest(`${API_URL}?${params.toString()}`);
+}
+
+async function apiCreate(payload) {
+    return apiRequest(`${API_URL}?action=create`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+}
+
+async function apiUpdate(payload) {
+    return apiRequest(`${API_URL}?action=update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+}
+
+async function apiDelete(journalId) {
+    return apiRequest(`${API_URL}?action=delete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ journal_id: journalId })
+    });
 }
 
 function escapeHTML(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[m]));
 }

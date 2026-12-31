@@ -1,3 +1,5 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,7 +16,7 @@
             <li><a href="journal_list.html">My Journal</a></li>
             <li><a href="journal_add.html" class="active">+ Write New Entry</a></li>
         </ul>
-        <div class="user-pill">Aishah • Student (CB23045)</div>
+        <div class="user-pill">Aishah • Student (CA24039)</div>
     </nav>
 
     <main class="container-narrow">
@@ -69,23 +71,36 @@
             btn.classList.add("selected"); energy = Number(btn.dataset.energy);
         }));
 
-        document.getElementById("addForm").addEventListener("submit", (e) => {
+        document.getElementById("addForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const title = document.getElementById("entryTitle").value.trim();
-            const date = document.getElementById("entryDate").value;
+            const entry_date = document.getElementById("entryDate").value;
             const content = document.getElementById("entryContent").value.trim();
             const err = document.getElementById("errBox");
 
-            if (title.length < 3 || !date || !content) {
+            if (title.length < 3 || !entry_date || !content) {
                 err.textContent = "Please complete Entry Title (min 3 chars), Date, and Reflection Content.";
                 err.style.display = "block";
                 return;
             }
-            const list = getJournals();
-            list.unshift({ id: Date.now(), title, date, mood, energy, content });
-            saveJournals(list);
+
+            const res = await apiCreate({
+                title,
+                entry_date,
+                mood,
+                energy_level: energy,
+                content
+            });
+
+            if (!res.ok) {
+                err.textContent = res.error || "Failed to save entry.";
+                err.style.display = "block";
+                return;
+            }
             window.location.href = "journal_list.html?msg=added";
         });
     </script>
 </body>
 </html>
+
+

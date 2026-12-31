@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Post | CalmCampus</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="reddit-layout">
+
+        <!-- LEFT SIDEBAR -->
+        <aside class="reddit-left">
+            <div class="sidebar-card">
+                <p class="sidebar-title">FEEDS</p>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Home</a>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Popular</a>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">My Posts</a>
+
+                <hr class="side-divider">
+
+                <p class="sidebar-title">TOPICS</p>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Academic Stress</a>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Anxiety</a>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Loneliness</a>
+                <a href="forum.html" class="side-link" style="text-decoration: none;">Positive Wins</a>
+            </div>
+        </aside>
+
+        <!-- MIDDLE COLUMN: UNIFIED POST CARD -->
+        <main class="reddit-center">
+
+            <div class="section-box accent-border">
+
+                <!-- Top Row: Back Arrow + Author + Category Badge + Edit/Delete -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <a href="forum.html" class="btn btn-sm btn-secondary" title="Back to Forum">&larr; Back</a>
+                        <div>
+                            <strong id="postAuthor" style="font-size: 14px;">Loading...</strong><br>
+                            <small id="postDate" style="color: #4A635B;"></small>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        
+                        <span id="ownerActions"></span>
+                    </div>
+                </div>
+
+                <!-- READ MODE (Shown normally) -->
+                <div id="postDisplay">
+                    <span class="badge-mood" id="postCategory">Topic</span>
+                    <h1 class="hero-heading" id="postTitle" style="font-size: 26px; margin-bottom: 12px;">Loading post...</h1>
+                    <p id="postContent" style="font-size: 15px; margin-bottom: 18px;"></p>
+                </div>
+
+                <!-- INLINE EDIT MODE (Replaces the text directly in place when Edit is clicked) -->
+                <form id="editForm" action="forum_api.php?action=update_post" method="POST" style="display: none; margin-bottom: 18px;">
+                    <input type="hidden" name="post_id" id="editPostId">
+                    <input type="hidden" name="category" id="editCategory">
+
+                    <input type="text" name="title" id="editTitle" style="font-family: 'Playfair Display', serif; font-size: 22px; font-weight: bold; margin-bottom: 10px;" required>
+                    <textarea name="content" id="editContent" style="min-height: 110px; font-size: 15px; margin-bottom: 10px;" required></textarea>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEdit()">Cancel</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                    </div>
+                </form>
+
+                <!-- Action Pills (Hug + Reply Count + View Count) -->
+                <div style="display: flex; gap: 10px; padding-bottom: 18px; border-bottom: 1px solid #CEE2D7;">
+                    <a href="#" id="hugBtn" class="btn btn-sm btn-accent">Hug (0)</a>
+                    <span class="btn btn-sm btn-secondary" id="replyBadge" style="cursor: default;">0 Replies</span>
+                </div>
+
+                <!-- "Join the conversation" Reply Box -->
+                <form action="forum_api.php?action=reply" method="POST" style="margin-top: 18px; padding-bottom: 18px; border-bottom: 1px solid #CEE2D7;">
+                    <input type="hidden" name="post_id" id="replyPostId">
+
+                    <textarea name="reply_text" style="min-height: 75px; border-radius: 12px; margin-bottom: 10px;" placeholder="Join the conversation... write an encouraging message" required></textarea>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: normal; cursor: pointer; margin: 0;">
+                            <input type="checkbox" name="anon_reply" value="1" style="width: auto; margin: 0;" checked>
+                            Post reply anonymously
+                        </label>
+                        <button type="submit" class="btn btn-sm btn-primary">Comment</button>
+                    </div>
+                </form>
+
+                <!-- Comments List -->
+                <div style="margin-top: 18px;">
+                    <p class="sidebar-title" style="padding-left: 0; margin-bottom: 12px;">COMMENTS</p>
+                    <div id="repliesList">
+                        <p class="subtext">Loading comments...</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="reddit-right">
+
+            <div class="section-box" style="padding: 20px; margin-bottom: 18px;">
+                <span class="accent-tag">LET IT OUT</span>
+                <h3 class="card-title" style="margin-bottom: 8px;">Need someone to listen?</h3>
+                <p class="subtext" style="font-size: 13px; margin-bottom: 14px;">
+                    Post with your name or stay 100% anonymous. You don't have to carry it alone.
+                </p>
+                <a href="forum_create.html" class="btn btn-primary" style="width: 100%; text-align: center;">+ Share a Burden</a>
+            </div>
+
+            <div class="section-box" style="padding: 20px; margin-bottom: 18px;">
+                <span class="accent-tag">COMMUNITY RULES</span>
+                <p style="font-size: 13px; color: #4A635B; margin-bottom: 8px;">1. Be kind &amp; empathetic</p>
+                <p style="font-size: 13px; color: #4A635B; margin-bottom: 8px;">2. Respect student anonymity</p>
+                <p style="font-size: 13px; color: #4A635B;">3. No hate speech or bullying</p>
+            </div>
+
+            <div class="api-card">
+                <span class="accent-tag">URGENT SUPPORT</span>
+                <p style="font-size: 13px; margin-top: 4px;">
+                    UMPSA Counselling Unit (Pekan/Gambang) or Befrienders KL: <strong>03-7627 2929</strong>.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <script src="layout.js"></script>
+       <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const postId = urlParams.get("id");
+
+        if (!postId) {
+            window.location.href = "forum.html";
+        }
+
+        document.getElementById("replyPostId").value = postId;
+
+        fetch("forum_api.php?action=single&id=" + encodeURIComponent(postId))
+            .then(res => res.json())
+            .then(data => {
+                if (data.error === "not_logged_in") {
+                    window.location.href = "login.html";
+                    return;
+                }
+                if (data.error === "not_found") {
+                    window.location.href = "forum.html";
+                    return;
+                }
+
+                const post = data.post;
+
+                // Fill in Read Mode
+                document.getElementById("postAuthor").innerText = post.author_name;
+                document.getElementById("postDate").innerText = post.created_at;
+                document.getElementById("postCategory").innerText = post.category;
+                document.getElementById("postTitle").innerText = post.title;
+                document.getElementById("postContent").innerHTML = post.content;
+
+                // Show Edit/Delete buttons and pre-fill Inline Edit Mode if owner
+                if (post.is_owner) {
+                    document.getElementById("ownerActions").innerHTML = `
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="toggleEdit()">Edit</button>
+                        <a href="forum_api.php?action=delete&id=${post.post_id}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this post?')">Delete</a>
+                    `;
+                    document.getElementById("editPostId").value = post.post_id;
+                    document.getElementById("editCategory").value = post.category;
+                    document.getElementById("editTitle").value = post.raw_title;
+                    document.getElementById("editContent").value = post.raw_content;
+                }
+
+                // Updated Hug button + View Count
+                const hugBtn = document.getElementById("hugBtn");
+                hugBtn.href = "forum_api.php?action=support&id=" + post.post_id + "&from=view";
+                hugBtn.className = post.has_hugged ? "btn btn-sm btn-primary" : "btn btn-sm btn-accent";
+                hugBtn.innerHTML = (post.has_hugged ? "Hugged (" : "Hug (") + post.support_count + ")";
+
+                document.getElementById("replyBadge").innerHTML = post.replies.length + " Replies &nbsp;&bull;&nbsp; " + post.view_count + " Views";
+
+                // Render Comments
+                const repliesList = document.getElementById("repliesList");
+
+                if (post.replies.length === 0) {
+                    repliesList.innerHTML = '<p class="subtext">No comments yet. Be the first to send some encouragement!</p>';
+                    return;
+                }
+
+                repliesList.innerHTML = "";
+                post.replies.forEach(rep => {
+                    repliesList.innerHTML += `
+                        <div class="reddit-comment">
+                            <div style="margin-bottom: 4px;">
+                                <strong style="font-size: 13px;">${rep.author_name}</strong>
+                                <small style="color: #4A635B;"> &bull; ${rep.created_at}</small>
+                            </div>
+                            <p style="font-size: 14px;">${rep.reply_text}</p>
+                        </div>
+                    `;
+                });
+            });
+
+        function toggleEdit() {
+            const displayBox = document.getElementById("postDisplay");
+            const editForm = document.getElementById("editForm");
+
+            if (editForm.style.display === "none") {
+                displayBox.style.display = "none";
+                editForm.style.display = "block";
+                document.getElementById("editContent").focus();
+            } else {
+                displayBox.style.display = "block";
+                editForm.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+</html>
