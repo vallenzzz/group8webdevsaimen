@@ -13,12 +13,12 @@
     <main class="container-narrow">
         <div class="toolbar">
             <h1 class="hero-heading">Add a goal</h1>
-            <a class="btn btn-secondary" href="goals_view.php">Back to my goals</a>
+            <a class="btn btn-secondary" href="goal_view.php">Back to my goals</a>
         </div>
 
         <section class="section-box accent-border">
             <div id="goal-errors" aria-live="polite"></div>
-            <form class="goal-form" action="goals_add.php" method="POST">
+            <form class="goal-form" action="goal_add.php" method="POST">
                 <div class="form-group">
                     <label for="goal_title">Goal title</label>
                     <input type="text" id="goal_title" name="goal_title" maxlength="50" placeholder="e.g. Walk every evening" required>
@@ -62,7 +62,7 @@
 
                 <div class="form-actions">
                     <button class="btn btn-primary" type="submit">Save goal</button>
-                    <a class="btn btn-secondary" href="goals_view.php">Cancel</a>
+                    <a class="btn btn-secondary" href="goal_view.php">Cancel</a>
                 </div>
             </form>
         </section>
@@ -71,8 +71,8 @@
             <h1 class="section-heading">Goal saved</h1>
             <p class="subtext">Your goal has been added.</p>
             <div class="goal-result-actions">
-                <a class="btn btn-primary" href="goals_view.php">View my goals</a>
-                <a class="btn btn-secondary" href="goals_add.html">Add another goal</a>
+                <a class="btn btn-primary" href="goal_view.php">View my goals</a>
+                <a class="btn btn-secondary" href="goal_add.html">Add another goal</a>
             </div>
         </section>
     </main>

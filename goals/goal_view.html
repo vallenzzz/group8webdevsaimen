@@ -262,14 +262,14 @@
     <main class="goals-page">
         <div class="goals-toolbar">
             <h1 class="goals-title">My goals</h1>
-            <a class="goals-btn-primary" href="goals_add.html">Add a goal</a>
+            <a class="goals-btn-primary" href="goal_add.html">Add a goal</a>
         </div>
 
         <aside class="goals-quote-banner" aria-label="Motivational quote">
             <span id="goalQuoteText">Loading motivational quote...</span>
         </aside>
 
-        <form class="goals-filter-bar" id="goalFilterForm" method="GET" action="goals_view.php">
+        <form class="goals-filter-bar" id="goalFilterForm" method="GET" action="goal_view.php">
             <label class="goals-filter-field">
                 <span>Search</span>
                 <input type="search" name="search" id="goalSearchInput" placeholder="Search by title">
@@ -305,7 +305,7 @@
         <section class="goals-empty-state" id="goalsEmptyState" hidden>
             <h2>No goals found</h2>
             <p>Add a goal or change your filters to see it here.</p>
-            <a class="goals-btn-primary" href="goals_add.html">Add a goal</a>
+            <a class="goals-btn-primary" href="goal_add.html">Add a goal</a>
         </section>
         <section class="goals-grid" id="goalsGrid" aria-label="Your goals" hidden></section>
         <section class="goals-empty-state" id="goalsLoadError" role="alert" hidden>

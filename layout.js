@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // 4. Fetch the logged-in user's name and role for the header
+    fetch("../auth/session_user.php")
     fetch(appPath("auth/session_user.php"))
         .then(function (response) { return response.json(); })
         .then(function (user) {
