@@ -1,9 +1,9 @@
 <?php
 session_start();
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 if (empty($_SESSION['user_id'])) {
-    header('Location: login.html');
+    header('Location: ../auth/login.html');
     exit;
 }
 
@@ -43,7 +43,7 @@ if ($stmt = $conn->prepare("SELECT counsellor_name, session_date, session_time, 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Dashboard | Calm Campus</title>
-    <link rel="stylesheet" href="extra.css">
+    <link rel="stylesheet" href="../css/extra.css">
 </head>
 <body>
 
@@ -52,24 +52,24 @@ if ($stmt = $conn->prepare("SELECT counsellor_name, session_date, session_time, 
             <span class="cc-eyebrow">Your personal space</span>
             <h1 class="cc-page-title">Welcome back, <?= htmlspecialchars($name) ?>.</h1>
             <p class="cc-muted">Take a moment for yourself. Small steps count, even on busy campus days.</p>
-            <a class="cc-btn" href="self-care-guides.html">Explore self-care guides →</a>
+            <a class="cc-btn" href="../book/book.html">Explore self-care guides →</a>
         </section>
 
         <div class="cc-stats">
             <div class="cc-stat">
                 <span class="cc-muted">Journal entries</span>
                 <strong><?= $journalCount ?></strong>
-                <a class="cc-link" href="journal_list.html">View journal →</a>
+                <a class="cc-link" href="../journal/journal_list.html">View journal →</a>
             </div>
             <div class="cc-stat">
                 <span class="cc-muted">Counselling requests</span>
                 <strong><?= $bookingCount ?></strong>
-                <a class="cc-link" href="my-bookings.php">View bookings →</a>
+                <a class="cc-link" href="../book/book_view.php">View bookings →</a>
             </div>
             <div class="cc-stat">
                 <span class="cc-muted">Your next step</span>
                 <strong style="font-size:21px">Take a pause</strong>
-                <a class="cc-link" href="breathing.html">Start breathing exercise →</a>
+                <a class="cc-link" href="../breathing.html">Start breathing exercise →</a>
             </div>
         </div>
 
@@ -79,19 +79,19 @@ if ($stmt = $conn->prepare("SELECT counsellor_name, session_date, session_time, 
                 <div class="cc-icon">✿</div>
                 <h3>Self-Care Guides</h3>
                 <p>Explore practical guides for anxiety, stress, sleep and connection.</p>
-                <a class="cc-link" href="self-care-guides.html">Explore guides →</a>
+                <a class="cc-link" href="../book/book.html">Explore guides →</a>
             </article>
             <article class="cc-card">
                 <div class="cc-icon">📖</div>
                 <h3>Daily Journal</h3>
                 <p>Reflect on your mood, energy and daily experiences.</p>
-                <a class="cc-link" href="journal_list.html">Open journal →</a>
+                <a class="cc-link" href="../journal/journal_list.html">Open journal →</a>
             </article>
             <article class="cc-card">
                 <div class="cc-icon">♡</div>
                 <h3>Find Support</h3>
                 <p>Request a private session with a campus counsellor.</p>
-                <a class="cc-link" href="support.html">Find a counsellor →</a>
+                <a class="cc-link" href="../book/book_add.html">Find a counsellor →</a>
             </article>
         </div>
 
@@ -104,7 +104,7 @@ if ($stmt = $conn->prepare("SELECT counsellor_name, session_date, session_time, 
             <?php else: ?>
                 <p class="cc-muted">You do not have an upcoming session yet. It is okay to ask for support when you need it.</p>
             <?php endif; ?>
-            <a class="cc-btn" href="support.html">Request a session</a>
+            <a class="cc-btn" href="../book/book_add.html">Request a session</a>
         </section>
     </main>
 
@@ -121,6 +121,6 @@ if ($stmt = $conn->prepare("SELECT counsellor_name, session_date, session_time, 
             });
         });
     </script>
-    <script src="layout.js"></script>
+    <script src="../layout.js"></script>
 </body>
 </html>

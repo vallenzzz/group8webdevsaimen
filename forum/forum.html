@@ -93,7 +93,7 @@
                 .then(res => res.json())
                 .then(data => {
                     if (data.error === "not_logged_in") {
-                        window.location.href = "login.html";
+                        window.location.href = "../auth/login.html";
                         return;
                     }
 
@@ -161,13 +161,13 @@
                         <div class="card-actions" style="justify-content: space-between; align-items: center;">
                             <div style="display: flex; gap: 10px; align-items: center;">
                                 <a href="forum_api.php?action=support&id=${post.post_id}" class="btn btn-sm ${hugClass}" onclick="event.stopPropagation();">
-                                    <img src="images/hug.png" alt="" class="btn-icon"> ${hugLabel} (${post.support_count})
+                                    ${hugLabel} (${post.support_count})
                                 </a>
                                 <a href="forum_view.html?id=${post.post_id}" class="btn btn-sm btn-secondary">
-                                    <img src="images/reply.png" alt="" class="btn-icon"> Reply (${post.reply_count})
+                                    Reply (${post.reply_count})
                                 </a>
                                 <span style="font-size: 13px; color: #4A635B; margin-left: 6px;">
-                                    <img src="images/view.png" alt="" class="btn-icon"> ${post.view_count} views
+                                    ${post.view_count} views
                                 </span>
                             </div>
                             <div onclick="event.stopPropagation();">${deleteBtn}</div>

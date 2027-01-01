@@ -4,16 +4,16 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.html");
+    header("Location: ../auth/login.html");
     exit;
 }
 
 if (($_SESSION['role'] ?? '') !== 'admin') {
-    header("Location: journal_list.html");
+    header("Location: ../journal/journal_list.html");
     exit;
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 function fetchCount(mysqli $conn, string $sql): int {
     try {
@@ -55,7 +55,7 @@ if ($postRes) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <nav class="navbar">
@@ -65,9 +65,9 @@ if ($postRes) {
         </a>
         <ul class="nav-links" aria-label="Admin navigation">
             <li><a class="active" href="adminhomepage.php">Dashboard</a></li>
-            <li><a href="forum.html">Support forum</a></li>
-            <li><a href="self-care-guides.html">Self-care guides</a></li>
-            <li><a href="logout.php">Log out</a></li>
+            <li><a href="../forum/forum.html">Support forum</a></li>
+            <li><a href="../book/book.html">Self-care guides</a></li>
+            <li><a href="../auth/logout.php">Log out</a></li>
         </ul>
     </nav>
 

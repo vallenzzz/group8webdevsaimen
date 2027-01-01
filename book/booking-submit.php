@@ -1,20 +1,23 @@
-//Adriana
 <?php
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Connect to database
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 
 // Check user login
 if (empty($_SESSION['user_id'])) {
-    header('Location: login.html');
+    header('Location: ../auth/login.html');
     exit;
 }
 
 
 // Allow POST request only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: support.html');
+    header('Location: book_add.html');
     exit;
 }
 
@@ -31,9 +34,9 @@ $reason     = trim($_POST['reason'] ?? '');
 
 // Allowed counsellors and session modes
 $allowed = [
-    'Elena Ruiz',
-    'Jordan Lee',
-    'Maya Patel'
+    'Mr. Rizqin',
+    'Mrs. Adlena',
+    'Mrs. Dayang'
 ];
 
 $modes = [
@@ -60,7 +63,7 @@ if (
     !in_array($mode, $modes, true) ||
     strlen($reason) > 1000
 ) {
-    header('Location: booking.html?error=1');
+    header('Location: book_add.html?error=1');
     exit;
 }
 
@@ -97,7 +100,7 @@ $stmt->bind_param(
 if ($stmt->execute()) {
 
     // Redirect after successful booking
-    header('Location: my-bookings.php?success=1');
+    header('Location: book_view.php?success=1');
     exit;
 
 } else {

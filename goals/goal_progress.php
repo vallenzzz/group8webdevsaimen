@@ -24,7 +24,7 @@ if ($requestMethod !== 'POST' && ($_GET['data'] ?? '') !== '1') {
     exit;
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 if ($requestMethod === 'POST') {
     $readPostText = function ($key) {

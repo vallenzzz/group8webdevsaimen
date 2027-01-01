@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 $fullName = trim($_POST['full_name'] ?? '');
 $matricNo = strtoupper(trim($_POST['matric_no'] ?? ''));

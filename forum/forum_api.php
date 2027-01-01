@@ -1,13 +1,13 @@
 <?php
 session_start();
-include 'database.php';
+require_once __DIR__ . '/../database.php';
 
 if (!isset($_SESSION['user_id'])) {
     if (isset($_GET['action']) && ($_GET['action'] == 'list' || $_GET['action'] == 'single')) {
         header('Content-Type: application/json');
         echo json_encode(['error' => 'not_logged_in']);
     } else {
-        header("Location: login.html");
+        header("Location: ../auth/login.html");
     }
     exit();
 }

@@ -1,4 +1,7 @@
 
+<?php
+require_once __DIR__ . '/book_api.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,7 +11,7 @@
 
     <title>My Bookings | Calm Campus</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../css/calm-campus-extra.css">
 </head>
 
 <body>
@@ -44,7 +47,7 @@
                     You have not submitted any counselling requests yet.
                 </p>
 
-                <a class="cc-btn" href="self-care-guides.html">
+                <a class="cc-btn" href="book.html#find-support">
                     Find a counsellor
                 </a>
 

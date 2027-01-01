@@ -1,10 +1,14 @@
 <?php
 
-require_once __DIR__ . '/database.php';
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../database.php';
 
 // Check whether the user is logged in
 if (empty($_SESSION['user_id'])) {
-    header('Location: login.html');
+    header('Location: ../auth/login.html');
     exit;
 }
 

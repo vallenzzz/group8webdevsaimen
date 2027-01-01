@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 :root {
     --soft-sage: #E0ECE6;
     --warm-ivory: #F7F6F2;
@@ -312,7 +311,6 @@ textarea { min-height: 140px; resize: vertical; }
     .goal-detail-grid { grid-template-columns: 1fr; }
     .goal-detail-heading { align-items: flex-start; }
 }
-=======
 
 :root {
     --soft-sage: #E0ECE6;
@@ -781,7 +779,3 @@ form .cc-btn {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
-
-
->>>>>>> 9729657e923dbfc71b6f42f813bbe2a7a1801278

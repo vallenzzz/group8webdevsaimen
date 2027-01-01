@@ -7,7 +7,7 @@
 
     <title>Request a Session | Calm Campus</title>
 
-    <link rel="stylesheet" href="calm-campus-extra.css">
+    <link rel="stylesheet" href="../css/calm-campus-extra.css">
 </head>
 
 <body>
@@ -118,6 +118,11 @@
         const dateInput = document.getElementById("date");
 
         dateInput.min = new Date().toISOString().slice(0, 10);
+
+        const counsellor = new URLSearchParams(window.location.search).get("counsellor");
+        if (counsellor) {
+            document.getElementById("counsellor").value = counsellor;
+        }
     </script>
 
 

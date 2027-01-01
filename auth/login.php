@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 $email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
@@ -32,9 +32,9 @@ if ($account && password_verify($password, $account['password_hash'])) {
     $_SESSION['role'] = $account['role'];
 
     if ($account['role'] === 'admin') {
-        header("Location: adminhomepage.php");
+        header("Location: ../dashboard/adminhomepage.php");
     } else {
-        header("Location: journal_list.html");
+        header("Location: ../journal/journal_list.html");
     }
     exit;
 }

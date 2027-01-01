@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 ini_set("display_errors", "0");
 header("Content-Type: application/json; charset=utf-8");
 
-require_once __DIR__ . "/database.php";
+require_once __DIR__ . "/../database.php";
 
 $user_id = (int) ($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0);
 if ($user_id <= 0) {

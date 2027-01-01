@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     }
 
     if (!$errors) {
-        require_once __DIR__ . '/database.php';
+        require_once __DIR__ . '/../database.php';
         $statement = mysqli_prepare(
             $conn,
             'INSERT INTO goals (goal_title, category, target, frequency, start_date, target_date, why_matters)

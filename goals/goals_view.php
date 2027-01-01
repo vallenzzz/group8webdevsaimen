@@ -5,7 +5,7 @@ if (($_GET['data'] ?? '') !== '1') {
     exit;
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/../database.php';
 
 $search = trim($_GET['search'] ?? '');
 $categoryFilter = trim($_GET['category'] ?? '');
