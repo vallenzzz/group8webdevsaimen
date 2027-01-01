@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goal details</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="goals_view.php" class="brand">
+            <span class="brand-logo">C</span>
+            <span class="brand-name">CalmCampus</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="goals_view.php" class="active">My goals</a></li>
+            <li><a href="goals_add.html">Add a goal</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <p id="goalLoading" class="subtext">Loading goal...</p>
+        <p id="goalLoadError" class="goal-error" role="alert" hidden></p>
+
+        <div id="goalContent" hidden>
+            <div class="goal-detail-heading">
+                <div>
+                    <a class="btn btn-secondary btn-sm" href="goals_view.php">My goals</a>
+                    <h1 id="goalTitle" class="hero-heading"></h1>
+                </div>
+                <span id="goalCategory" class="goal-category"></span>
+            </div>
+
+            <div id="goalProgressTrack" class="goal-progress-track" role="progressbar"
+                 aria-label="Weekly goal progress"
+                 aria-valuemin="0">
+                <span id="goalProgressFill"></span>
+            </div>
+            <p id="goalProgressText" class="subtext"></p>
+
+            <p id="goalSaved" class="goal-success" role="status" hidden>Check-in saved.</p>
+            <div id="goalCheckinErrors" aria-live="assertive"></div>
+
+            <div class="goal-detail-grid">
+                <section class="goal-detail-panel">
+                    <h2 class="section-heading">Today's check-in</h2>
+                    <form id="goalCheckinForm" class="goal-checkin-form" method="POST">
+                        <input type="hidden" name="goal_id" id="goalId">
+
+                        <label for="what_u_did">What you did</label>
+                        <select id="what_u_did" name="what_u_did" required>
+                            <option value="Done">Done</option>
+                            <option value="Partly done">Partly done</option>
+                            <option value="Skipped">Skipped</option>
+                        </select>
+
+                        <label for="minutes">Minutes/Distance</label>
+                        <input type="number" id="minutes" name="minutes" min="0" max="1440" value="15" required>
+
+                        <fieldset class="mood-field">
+                            <legend>Mood, 1 low to 5 good <span class="optional">(optional)</span></legend>
+                            <div class="goal-mood-options">
+                                <label><input type="radio" name="mood" value="1"><span>1</span></label>
+                                <label><input type="radio" name="mood" value="2"><span>2</span></label>
+                                <label><input type="radio" name="mood" value="3"><span>3</span></label>
+                                <label><input type="radio" name="mood" value="4"><span>4</span></label>
+                                <label><input type="radio" name="mood" value="5"><span>5</span></label>
+                            </div>
+                        </fieldset>
+
+                        <label for="note">Note <span class="optional">(optional)</span></label>
+                        <input type="text" id="note" name="note" maxlength="100" placeholder="How did this feel?">
+
+                        <button class="btn btn-primary" type="submit">Save check-in</button>
+                    </form>
+                </section>
+
+                <div class="goal-detail-side">
+                    <section class="goal-detail-panel">
+                        <h2 class="section-heading">About this goal</h2>
+                        <dl class="goal-facts">
+                            <div><dt>Target</dt><dd id="goalTarget"></dd></div>
+                            <div><dt>Frequency</dt><dd id="goalFrequency"></dd></div>
+                            <div><dt>Started</dt><dd id="goalStartDate"></dd></div>
+                            <div><dt>Target date</dt><dd id="goalTargetDate"></dd></div>
+                        </dl>
+                        <p id="goalReason" class="goal-reason" hidden></p>
+                    </section>
+
+                    <section class="goal-detail-panel">
+                        <h2 class="section-heading">Recent check-ins</h2>
+                        <p id="recentCheckinsEmpty" class="subtext">Your saved check-ins will appear here.</p>
+                        <ul id="recentCheckins" class="goal-recent-checkins" hidden></ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+    <noscript>
+        <p class="goal-error">JavaScript is required to load goal details and save check-ins.</p>
+    </noscript>
+    <script>
+        const pageParams = new URLSearchParams(window.location.search);
+        const goalId = pageParams.get("id");
+        const goalContent = document.getElementById("goalContent");
+        const loadingMessage = document.getElementById("goalLoading");
+        const loadError = document.getElementById("goalLoadError");
+        const errorContainer = document.getElementById("goalCheckinErrors");
+        const checkinForm = document.getElementById("goalCheckinForm");
+
+        function showErrors(messages) {
+            errorContainer.replaceChildren();
+            messages.forEach(function (message) {
+                const error = document.createElement("p");
+                error.className = "goal-error";
+                error.textContent = message;
+                errorContainer.appendChild(error);
+            });
+        }
+
+        function setText(id, value) {
+            document.getElementById(id).textContent = value == null ? "" : String(value);
+        }
+
+        function renderRecentCheckin(checkin) {
+            const item = document.createElement("li");
+            const meta = document.createElement("div");
+            meta.className = "goal-recent-meta";
+
+            const date = document.createElement("time");
+            date.dateTime = checkin.checkin_date;
+            date.textContent = checkin.display_date;
+            meta.appendChild(date);
+
+            const summary = document.createElement("span");
+            summary.textContent = `${checkin.what_u_did}, ${checkin.minutes} minutes`;
+            meta.appendChild(summary);
+            item.appendChild(meta);
+
+            if (checkin.mood !== null) {
+                const mood = document.createElement("span");
+                mood.className = "subtext";
+                mood.textContent = `Mood ${checkin.mood}/5`;
+                item.appendChild(mood);
+            }
+
+            if (checkin.note) {
+                const note = document.createElement("p");
+                note.className = "goal-recent-note";
+                note.textContent = checkin.note;
+                item.appendChild(note);
+            }
+
+            return item;
+        }
+
+        async function loadGoal() {
+            if (!goalId) {
+                throw new Error("A valid goal ID is required.");
+            }
+
+            const query = new URLSearchParams({ id: goalId, data: "1" });
+            if (pageParams.get("saved") === "1") {
+                query.set("saved", "1");
+            }
+
+            const response = await fetch(`goal_progress.php?${query.toString()}`, { cache: "no-store" });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to load goal.");
+            }
+
+            const goal = data.goal;
+            document.title = `${goal.goal_title} - Goal details`;
+            setText("goalTitle", goal.goal_title);
+            setText("goalCategory", goal.category);
+            setText("goalTarget", goal.target);
+            setText("goalFrequency", goal.frequency);
+            setText("goalStartDate", goal.start_date);
+            setText("goalTargetDate", goal.target_date || "Not set");
+
+            const progressTrack = document.getElementById("goalProgressTrack");
+            progressTrack.setAttribute("aria-valuemax", String(data.weekly_target || 100));
+            progressTrack.setAttribute(
+                "aria-valuenow",
+                String(data.weekly_target ? Math.min(data.weekly_count, data.weekly_target) : 0)
+            );
+            document.getElementById("goalProgressFill").style.width = `${data.progress}%`;
+            setText(
+                "goalProgressText",
+                data.weekly_target
+                    ? `${data.weekly_count} of ${data.weekly_target} this week`
+                    : `${data.weekly_count} check-ins this week`
+            );
+
+            const reason = document.getElementById("goalReason");
+            if (goal.why_matters) {
+                reason.textContent = goal.why_matters;
+                reason.hidden = false;
+            }
+
+            document.getElementById("goalId").value = String(goal.id);
+            checkinForm.action = `goal_progress.php?id=${encodeURIComponent(goal.id)}`;
+            document.getElementById("goalSaved").hidden = !data.saved;
+
+            const recentList = document.getElementById("recentCheckins");
+            data.recent_checkins.forEach(function (checkin) {
+                recentList.appendChild(renderRecentCheckin(checkin));
+            });
+            if (data.recent_checkins.length) {
+                recentList.hidden = false;
+                document.getElementById("recentCheckinsEmpty").hidden = true;
+            }
+
+            loadingMessage.hidden = true;
+            goalContent.hidden = false;
+        }
+
+        checkinForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            showErrors([]);
+            const submitButton = checkinForm.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch(checkinForm.action, {
+                    method: "POST",
+                    body: new FormData(checkinForm),
+                    headers: { Accept: "application/json" }
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    showErrors(result.errors || [result.error || "Unable to save the check-in."]);
+                    return;
+                }
+
+                window.location.href = `goal_progress.php?id=${encodeURIComponent(goalId)}&saved=1`;
+            } catch (error) {
+                showErrors([error.message || "Unable to save the check-in."]);
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+
+        loadGoal().catch(function (error) {
+            loadingMessage.hidden = true;
+            loadError.textContent = error.message;
+            loadError.hidden = false;
+        });
+    </script>
+</body>
+</html>

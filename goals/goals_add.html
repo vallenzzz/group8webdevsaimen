@@ -13,11 +13,12 @@
     <main class="container-narrow">
         <div class="toolbar">
             <h1 class="hero-heading">Add a goal</h1>
-            <a class="btn btn-secondary" href="mygoals.php">Back to my goals</a>
+            <a class="btn btn-secondary" href="goals_view.php">Back to my goals</a>
         </div>
 
         <section class="section-box accent-border">
-            <form class="goal-form" action="dbgoaltracker.php" method="POST">
+            <div id="goal-errors" aria-live="polite"></div>
+            <form class="goal-form" action="goals_add.php" method="POST">
                 <div class="form-group">
                     <label for="goal_title">Goal title</label>
                     <input type="text" id="goal_title" name="goal_title" maxlength="50" placeholder="e.g. Walk every evening" required>
@@ -61,9 +62,18 @@
 
                 <div class="form-actions">
                     <button class="btn btn-primary" type="submit">Save goal</button>
-                    <a class="btn btn-secondary" href="mygoals.php">Cancel</a>
+                    <a class="btn btn-secondary" href="goals_view.php">Cancel</a>
                 </div>
             </form>
+        </section>
+
+        <section id="goal-result" class="section-box accent-border" hidden>
+            <h1 class="section-heading">Goal saved</h1>
+            <p class="subtext">Your goal has been added.</p>
+            <div class="goal-result-actions">
+                <a class="btn btn-primary" href="goals_view.php">View my goals</a>
+                <a class="btn btn-secondary" href="goals_add.html">Add another goal</a>
+            </div>
         </section>
     </main>
     <script>
@@ -76,6 +86,26 @@
                 targetDate.value = '';
             }
         });
+
+        const formSection = document.querySelector('.goal-form').closest('.section-box');
+        const resultSection = document.getElementById('goal-result');
+        const errorContainer = document.getElementById('goal-errors');
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get('saved') === '1') {
+            formSection.hidden = true;
+            resultSection.hidden = false;
+        }
+
+        const errors = params.get('error');
+        if (errors) {
+            errors.split('\n').filter(Boolean).forEach(function (message) {
+                const error = document.createElement('p');
+                error.className = 'goal-error';
+                error.textContent = message;
+                errorContainer.appendChild(error);
+            });
+        }
     </script>
     <script src="layout.js"></script>
 </body>

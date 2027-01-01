@@ -1,108 +1,3 @@
-<?php
-require_once __DIR__ . '/dbconnection.php';
-if (!$conn || $database_error !== null) {
-    die('Unable to load goal data: ' . htmlspecialchars($database_error ?? 'Database connection failed.', ENT_QUOTES, 'UTF-8'));
-}
-
-$search = trim($_GET['search'] ?? '');
-$categoryFilter = trim($_GET['category'] ?? '');
-$statusFilter = trim($_GET['status'] ?? '');
-$sort = $_GET['sort'] ?? 'target_date';
-
-$sortColumns = [
-    'target_date' => 'target_date',
-    'start_date' => 'start_date',
-    'title' => 'goal_title'
-];
-if (!isset($sortColumns[$sort])) {
-    $sort = 'target_date';
-}
-
-$result = mysqli_query(
-    $conn,
-    'SELECT id, goal_title, category, target, frequency, start_date, target_date, why_matters
-     FROM goals
-     ORDER BY ' . $sortColumns[$sort] . ' IS NULL, ' . $sortColumns[$sort] . ', goal_title'
-);
-
-if (!$result) {
-    die('Unable to load goals: ' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8'));
-}
-
-$goals = [];
-$categories = ['Exercise', 'Sleep', 'Mindfulness'];
-while ($goal = mysqli_fetch_assoc($result)) {
-    if (!in_array($goal['category'], $categories, true)) {
-        $categories[] = $goal['category'];
-    }
-    $isActive = empty($goal['target_date']) || $goal['target_date'] >= date('Y-m-d');
-    if ($search !== '' && stripos($goal['goal_title'], $search) === false) {
-        continue;
-    }
-    if ($categoryFilter !== '' && $goal['category'] !== $categoryFilter) {
-        continue;
-    }
-    if ($statusFilter === 'active' && !$isActive) {
-        continue;
-    }
-    if ($statusFilter === 'past-target' && $isActive) {
-        continue;
-    }
-    $goals[] = $goal;
-}
-
-mysqli_free_result($result);
-
-$weeklyCounts = [];
-try {
-    $today = new DateTimeImmutable('today');
-    $daysSinceMonday = (int) $today->format('N') - 1;
-    $weekStart = $today->modify('-' . $daysSinceMonday . ' days')->format('Y-m-d 00:00:00');
-    $weekEnd = (new DateTimeImmutable($weekStart))->modify('+7 days')->format('Y-m-d 00:00:00');
-
-    $weeklyStmt = mysqli_prepare(
-        $conn,
-        "SELECT goal_id, COUNT(*) AS checkin_count
-         FROM goal_checkins
-         WHERE checkin_date >= ? AND checkin_date < ? AND what_u_did <> 'Skipped'
-         GROUP BY goal_id"
-    );
-    if ($weeklyStmt) {
-        mysqli_stmt_bind_param($weeklyStmt, 'ss', $weekStart, $weekEnd);
-        if (mysqli_stmt_execute($weeklyStmt)) {
-            $weeklyResult = mysqli_stmt_get_result($weeklyStmt);
-            if ($weeklyResult) {
-                while ($row = mysqli_fetch_assoc($weeklyResult)) {
-                    $weeklyCounts[(int) $row['goal_id']] = (int) $row['checkin_count'];
-                }
-                mysqli_free_result($weeklyResult);
-            }
-        }
-        mysqli_stmt_close($weeklyStmt);
-    }
-} catch (Throwable $e) {
-    $weeklyCounts = [];
-}
-
-mysqli_close($conn);
-
-function h($value)
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-}
-
-function getWeeklyTarget($frequency)
-{
-    $normalized = strtolower(trim((string) $frequency));
-    if (preg_match('/(\d+)\s*(?:(?:times?|days?|nights?)\s*)?(?:a|per)\s*week/', $normalized, $matches)) {
-        return max(1, (int) $matches[1]);
-    }
-    if (strpos($normalized, 'every day') !== false || strpos($normalized, 'daily') !== false) {
-        return 7;
-    }
-    return null;
-}
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -112,6 +7,10 @@ function getWeeklyTarget($frequency)
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
+        [hidden] {
+            display: none !important;
+        }
+
         body.goals-body {
             background-color: #EBF2F1;
             color: #162928;
@@ -363,114 +262,160 @@ function getWeeklyTarget($frequency)
     <main class="goals-page">
         <div class="goals-toolbar">
             <h1 class="goals-title">My goals</h1>
-            <a class="goals-btn-primary" href="newgoal.html">Add a goal</a>
+            <a class="goals-btn-primary" href="goals_add.html">Add a goal</a>
         </div>
 
         <aside class="goals-quote-banner" aria-label="Motivational quote">
             <span id="goalQuoteText">Loading motivational quote...</span>
-            <span class="goals-quote-credit">Quote provided by ZenQuotes</span>
         </aside>
 
-        <form class="goals-filter-bar" id="goalFilterForm" method="GET" action="mygoals.php">
+        <form class="goals-filter-bar" id="goalFilterForm" method="GET" action="goals_view.php">
             <label class="goals-filter-field">
                 <span>Search</span>
-                <input type="search" name="search" id="goalSearchInput" placeholder="Search by title" value="<?= h($search) ?>">
+                <input type="search" name="search" id="goalSearchInput" placeholder="Search by title">
             </label>
             <label class="goals-filter-field">
                 <span>Category</span>
                 <select name="category" data-auto-submit>
                     <option value="">All categories</option>
-                    <?php foreach ($categories as $category) { ?>
-                        <option value="<?= h($category) ?>" <?= $categoryFilter === $category ? 'selected' : '' ?>><?= h($category) ?></option>
-                    <?php } ?>
                 </select>
             </label>
             <label class="goals-filter-field">
                 <span>Status</span>
                 <select name="status" data-auto-submit>
                     <option value="">All goals</option>
-                    <option value="active" <?= $statusFilter === 'active' ? 'selected' : '' ?>>Active</option>
-                    <option value="past-target" <?= $statusFilter === 'past-target' ? 'selected' : '' ?>>Past target date</option>
+                    <option value="active">Active</option>
+                    <option value="past-target">Past target date</option>
                 </select>
             </label>
             <label class="goals-filter-field">
                 <span>Sort by</span>
                 <select name="sort" data-auto-submit>
-                    <option value="target_date" <?= $sort === 'target_date' ? 'selected' : '' ?>>Target date</option>
-                    <option value="start_date" <?= $sort === 'start_date' ? 'selected' : '' ?>>Start date</option>
-                    <option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>Title</option>
+                    <option value="target_date">Target date</option>
+                    <option value="start_date">Start date</option>
+                    <option value="title">Title</option>
                 </select>
             </label>
             <noscript>
-                <button class="goals-btn-primary" type="submit">Apply filters</button>
+                <p class="subtext">JavaScript is required to load and filter goals.</p>
             </noscript>
         </form>
 
-        <?php if (!$goals) { ?>
-            <section class="goals-empty-state">
-                <h2>No goals found</h2>
-                <p>Add a goal or change your filters to see it here.</p>
-                <a class="goals-btn-primary" href="newgoal.html">Add a goal</a>
-            </section>
-        <?php } else { ?>
-            <section class="goals-grid" aria-label="Your goals">
-                <?php foreach ($goals as $goal) {
-                    $goalId = (int) $goal['id'];
-                    $weeklyCount = $weeklyCounts[$goalId] ?? 0;
-                    $weeklyTarget = getWeeklyTarget($goal['frequency']);
-                    $progress = $weeklyTarget ? min(100, (int) round(($weeklyCount / $weeklyTarget) * 100)) : 0;
-                    $metaParts = array_filter(
-                        [trim((string) $goal['target']), trim((string) $goal['frequency'])],
-                        function ($part) {
-                            return $part !== '';
-                        }
-                    );
-                    $metaText = implode(', ', $metaParts);
-                    $progressLabel = $weeklyTarget
-                        ? $weeklyCount . ' of ' . $weeklyTarget . ' this week'
-                        : $weeklyCount . ($weeklyCount === 1 ? ' check-in this week' : ' check-ins this week');
-                ?>
-                    <article class="goal-card">
-                        <span class="goal-category-badge"><?= h($goal['category']) ?></span>
-                        <h2 class="goal-card-title"><?= h($goal['goal_title']) ?></h2>
-                        <?php if ($metaText !== '') { ?>
-                            <p class="goal-meta"><?= h($metaText) ?></p>
-                        <?php } ?>
-                        <div class="goal-progress-track" role="progressbar"
-                             aria-label="Weekly goal progress"
-                             aria-valuemin="0"
-                             aria-valuemax="<?= $weeklyTarget ?: 100 ?>"
-                             aria-valuenow="<?= $weeklyTarget ? min($weeklyCount, $weeklyTarget) : 0 ?>">
-                            <span class="goal-progress-fill" style="width: <?= $progress ?>%"></span>
-                        </div>
-                        <p class="goal-progress-text"><?= h($progressLabel) ?></p>
-                        <a class="goals-btn-primary goal-checkin-btn" href="goalcheckin.php?id=<?= $goalId ?>">Check in</a>
-                    </article>
-                <?php } ?>
-            </section>
-        <?php } ?>
+        <p class="subtext" id="goalsLoadingState">Loading goals...</p>
+        <section class="goals-empty-state" id="goalsEmptyState" hidden>
+            <h2>No goals found</h2>
+            <p>Add a goal or change your filters to see it here.</p>
+            <a class="goals-btn-primary" href="goals_add.html">Add a goal</a>
+        </section>
+        <section class="goals-grid" id="goalsGrid" aria-label="Your goals" hidden></section>
+        <section class="goals-empty-state" id="goalsLoadError" role="alert" hidden>
+            <h2>Unable to load goals</h2>
+            <p id="goalsLoadErrorMessage"></p>
+        </section>
     </main>
     <script>
         async function fetchGoalQuote() {
             const quoteElement = document.getElementById("goalQuoteText");
 
             try {
-                const response = await fetch("https://zenquotes.io/api/today", { cache: "no-store" });
+                const response = await fetch("https://dummyjson.com/quotes/random", { cache: "no-store" });
                 if (!response.ok) {
                     throw new Error("Quote API request failed");
                 }
 
-                const quotes = await response.json();
-                if (!Array.isArray(quotes) || !quotes[0]?.q) {
+                const quote = await response.json();
+                if (!quote || typeof quote.quote !== "string" || quote.quote.trim() === "") {
                     throw new Error("Invalid quote response");
                 }
 
-                quoteElement.textContent = `"${quotes[0].q}"`;
-                if (quotes[0].a) {
-                    quoteElement.textContent += ` - ${quotes[0].a}`;
+                quoteElement.textContent = `"${quote.quote}"`;
+                if (typeof quote.author === "string" && quote.author.trim() !== "") {
+                    quoteElement.textContent += ` - ${quote.author}`;
                 }
             } catch (error) {
                 quoteElement.textContent = "Small steps, every day, add up.";
+            }
+        }
+
+        function createTextElement(tagName, className, text) {
+            const element = document.createElement(tagName);
+            element.className = className;
+            element.textContent = text;
+            return element;
+        }
+
+        function renderGoal(goal) {
+            const card = document.createElement("article");
+            card.className = "goal-card";
+            card.appendChild(createTextElement("span", "goal-category-badge", goal.category));
+            card.appendChild(createTextElement("h2", "goal-card-title", goal.goal_title));
+
+            if (goal.meta_text !== "") {
+                card.appendChild(createTextElement("p", "goal-meta", goal.meta_text));
+            }
+
+            const progressTrack = document.createElement("div");
+            progressTrack.className = "goal-progress-track";
+            progressTrack.setAttribute("role", "progressbar");
+            progressTrack.setAttribute("aria-label", "Weekly goal progress");
+            progressTrack.setAttribute("aria-valuemin", "0");
+            progressTrack.setAttribute("aria-valuemax", String(goal.weekly_target || 100));
+            progressTrack.setAttribute(
+                "aria-valuenow",
+                String(goal.weekly_target ? Math.min(goal.weekly_count, goal.weekly_target) : 0)
+            );
+
+            const progressFill = document.createElement("span");
+            progressFill.className = "goal-progress-fill";
+            progressFill.style.width = `${goal.progress}%`;
+            progressTrack.appendChild(progressFill);
+            card.appendChild(progressTrack);
+
+            card.appendChild(createTextElement("p", "goal-progress-text", goal.progress_label));
+
+            const checkinLink = createTextElement("a", "goals-btn-primary goal-checkin-btn", "Check in");
+            checkinLink.href = `goal_progress.php?id=${encodeURIComponent(goal.id)}`;
+            card.appendChild(checkinLink);
+
+            return card;
+        }
+
+        async function loadGoals() {
+            const query = new URLSearchParams(window.location.search);
+            query.set("data", "1");
+
+            const response = await fetch(`goals_view.php?${query.toString()}`, { cache: "no-store" });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Goal request failed.");
+            }
+
+            const searchInput = document.getElementById("goalSearchInput");
+            const categorySelect = document.querySelector('select[name="category"]');
+            const statusSelect = document.querySelector('select[name="status"]');
+            const sortSelect = document.querySelector('select[name="sort"]');
+
+            searchInput.value = data.search;
+            data.categories.forEach(function (category) {
+                const option = document.createElement("option");
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+            categorySelect.value = data.category;
+            statusSelect.value = data.status;
+            sortSelect.value = data.sort;
+
+            const goalsGrid = document.getElementById("goalsGrid");
+            document.getElementById("goalsLoadingState").hidden = true;
+            data.goals.forEach(function (goal) {
+                goalsGrid.appendChild(renderGoal(goal));
+            });
+
+            if (data.goals.length) {
+                goalsGrid.hidden = false;
+            } else {
+                document.getElementById("goalsEmptyState").hidden = false;
             }
         }
 
@@ -481,13 +426,15 @@ function getWeeklyTarget($frequency)
             });
         });
 
-        const searchInput = document.getElementById("goalSearchInput");
-        if (searchInput) {
-            searchInput.addEventListener("search", function () {
-                filterForm.submit();
-            });
-        }
+        document.getElementById("goalSearchInput").addEventListener("search", function () {
+            filterForm.submit();
+        });
 
+        loadGoals().catch(function (error) {
+            document.getElementById("goalsLoadingState").hidden = true;
+            document.getElementById("goalsLoadErrorMessage").textContent = error.message;
+            document.getElementById("goalsLoadError").hidden = false;
+        });
         fetchGoalQuote();
     </script>
     <script src="layout.js"></script>

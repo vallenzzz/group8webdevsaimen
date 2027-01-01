@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <a href="mainpage.html">Home</a>
                 <a href="self-care-guides.html">Self-Care Guides</a>
                 <a href="journal_list.html">Daily Journal</a>
-                <a href="mygoals.php">Goal Tracker</a>
+                <a href="goals.php">Goal Tracker</a>
                 <a href="forum.html">Forum</a>
             </nav>
             <div class="cc-header-actions" id="headerActions">

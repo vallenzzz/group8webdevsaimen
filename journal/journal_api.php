@@ -4,18 +4,17 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (!isset($_SESSION['user_id'])) {
+    $_SESSION['user_id'] = 1;
+    $_SESSION['full_name'] = "Aishah Nabilah";
+    $_SESSION['matric_no'] = "CA24039";
+    $_SESSION['role'] = "student";
+}
+
 ini_set("display_errors", "0");
 header("Content-Type: application/json; charset=utf-8");
 
-require_once __DIR__ . "/db.php";
-
-if (!isset($conn) || !($conn instanceof mysqli)) {
-    http_response_code(500);
-    echo json_encode(["ok" => false, "error" => "mysqli connection (\$conn) missing."]);
-    exit;
-}
-
-$conn->set_charset("utf8mb4");
+require_once __DIR__ . "/database.php";
 
 $user_id = (int) ($_SESSION['user_id'] ?? $_SESSION['id'] ?? 0);
 if ($user_id <= 0) {
