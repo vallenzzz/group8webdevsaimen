@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    // 4. Fetch logged-in student name and display it in the header
+    // 4. Fetch the logged-in user's name and role for the header
     fetch("session_user.php")
         .then(function (response) { return response.json(); })
         .then(function (user) {
@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const actionsBox = document.getElementById("headerActions");
                 actionsBox.innerHTML = `
                     <a href="user-dashboard.php" class="user-pill" style="text-decoration: none;">
-                        ${user.full_name} &bull; student (${user.matric_no})
+                        ${user.full_name} &bull; ${user.role} (${user.matric_no})
                     </a>
                     <a class="cc-btn light" href="logout.php">Log out</a>
                 `;

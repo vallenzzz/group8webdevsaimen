@@ -80,16 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <a href="mygoals.php" class="brand">
-            <span class="brand-logo">C</span>
-            <span class="brand-name">CalmCampus</span>
-        </a>
-        <ul class="nav-links">
-            <li><a href="mygoals.php">My goals</a></li>
-            <li><a href="newgoal.html">Add a goal</a></li>
-        </ul>
-    </nav>
+    
     <main class="container-narrow">
         <section class="section-box accent-border">
             <?php if ($saved) { ?>
@@ -108,5 +99,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             <?php } ?>
         </section>
     </main>
+    <script src="layout.js"></script>
 </body>
 </html>
