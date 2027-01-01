@@ -6,6 +6,7 @@ function h($value)
 
 $errors = [];
 $saved = false;
+$goalId = null;
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $errors[] = 'Submit the add-goal form to save a goal.';
@@ -17,6 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $startDate = trim($_POST['start_date'] ?? '');
     $targetDate = trim($_POST['target_date'] ?? '');
     $whyMatters = trim($_POST['why_matters'] ?? '');
+    $rawGoalId = $_POST['goal_id'] ?? '';
+
+    if ($rawGoalId !== '') {
+        $goalId = filter_var($rawGoalId, FILTER_VALIDATE_INT);
+        if ($goalId === false || $goalId < 1) {
+            $errors[] = 'A valid goal ID is required.';
+        }
+    }
 
     if ($goalTitle === '' || $category === '' || $target === '' || $frequency === '' || $startDate === '') {
         $errors[] = 'Please complete all required fields.';
@@ -44,20 +53,56 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
     if (!$errors) {
         require_once __DIR__ . '/../database.php';
-        $statement = mysqli_prepare(
-            $conn,
-            'INSERT INTO goals (goal_title, category, target, frequency, start_date, target_date, why_matters)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
-        );
+        if ($goalId === null) {
+            $statement = mysqli_prepare(
+                $conn,
+                'INSERT INTO goals (goal_title, category, target, frequency, start_date, target_date, why_matters)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+            );
+        } else {
+            $statement = mysqli_prepare(
+                $conn,
+                'UPDATE goals
+                 SET goal_title = ?, category = ?, target = ?, frequency = ?, start_date = ?, target_date = ?, why_matters = ?
+                 WHERE id = ?'
+            );
+        }
 
         if (!$statement) {
             $errors[] = 'Unable to prepare the goal for saving: ' . mysqli_error($conn);
         } else {
-            mysqli_stmt_bind_param($statement, 'sssssss', $goalTitle, $category, $target, $frequency, $startDate, $targetDate, $whyMatters);
+            if ($goalId === null) {
+                mysqli_stmt_bind_param($statement, 'sssssss', $goalTitle, $category, $target, $frequency, $startDate, $targetDate, $whyMatters);
+            } else {
+                mysqli_stmt_bind_param($statement, 'sssssssi', $goalTitle, $category, $target, $frequency, $startDate, $targetDate, $whyMatters, $goalId);
+            }
             if (!mysqli_stmt_execute($statement)) {
                 $errors[] = 'Unable to save the goal: ' . mysqli_stmt_error($statement);
             } else {
                 $saved = true;
+                if ($goalId !== null && mysqli_stmt_affected_rows($statement) === 0) {
+                    $existsStatement = mysqli_prepare($conn, 'SELECT id FROM goals WHERE id = ?');
+                    if (!$existsStatement) {
+                        $saved = false;
+                        $errors[] = 'Unable to verify the goal: ' . mysqli_error($conn);
+                    } else {
+                        mysqli_stmt_bind_param($existsStatement, 'i', $goalId);
+                        if (!mysqli_stmt_execute($existsStatement)) {
+                            $saved = false;
+                            $errors[] = 'Unable to verify the goal: ' . mysqli_stmt_error($existsStatement);
+                        } else {
+                            $existsResult = mysqli_stmt_get_result($existsStatement);
+                            if (!$existsResult || !mysqli_fetch_assoc($existsResult)) {
+                                $saved = false;
+                                $errors[] = 'Goal not found.';
+                            }
+                            if ($existsResult) {
+                                mysqli_free_result($existsResult);
+                            }
+                        }
+                        mysqli_stmt_close($existsStatement);
+                    }
+                }
             }
             mysqli_stmt_close($statement);
         }
@@ -67,11 +112,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 if ($saved) {
-    header('Location: goals_add.html?saved=1');
+    header('Location: goal_add.html?' . http_build_query([
+        'saved' => '1',
+        'edited' => $goalId !== null ? '1' : null
+    ]));
 } else {
     if (!$errors) {
         $errors[] = 'Submit the add-goal form to save a goal.';
     }
-    header('Location: goals_add.html?' . http_build_query(['error' => implode("\n", $errors)]));
+    header('Location: goal_add.html?' . http_build_query([
+        'error' => implode("\n", $errors),
+        'id' => $goalId
+    ]));
 }
 exit;

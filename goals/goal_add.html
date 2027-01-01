@@ -12,13 +12,14 @@
 
     <main class="container-narrow">
         <div class="toolbar">
-            <h1 class="hero-heading">Add a goal</h1>
+            <h1 class="hero-heading" id="goalFormHeading">Add a goal</h1>
             <a class="btn btn-secondary" href="goal_view.php">Back to my goals</a>
         </div>
 
         <section class="section-box accent-border">
             <div id="goal-errors" aria-live="polite"></div>
             <form class="goal-form" action="goal_add.php" method="POST">
+                <input type="hidden" name="goal_id" id="goal_id">
                 <div class="form-group">
                     <label for="goal_title">Goal title</label>
                     <input type="text" id="goal_title" name="goal_title" maxlength="50" placeholder="e.g. Walk every evening" required>
@@ -61,15 +62,15 @@
                 </div>
 
                 <div class="form-actions">
-                    <button class="btn btn-primary" type="submit">Save goal</button>
+                    <button class="btn btn-primary" id="goalSubmitButton" type="submit">Save goal</button>
                     <a class="btn btn-secondary" href="goal_view.php">Cancel</a>
                 </div>
             </form>
         </section>
 
         <section id="goal-result" class="section-box accent-border" hidden>
-            <h1 class="section-heading">Goal saved</h1>
-            <p class="subtext">Your goal has been added.</p>
+            <h1 class="section-heading" id="goalResultHeading">Goal saved</h1>
+            <p class="subtext" id="goalResultMessage">Your goal has been added.</p>
             <div class="goal-result-actions">
                 <a class="btn btn-primary" href="goal_view.php">View my goals</a>
                 <a class="btn btn-secondary" href="goal_add.html">Add another goal</a>
@@ -91,10 +92,15 @@
         const resultSection = document.getElementById('goal-result');
         const errorContainer = document.getElementById('goal-errors');
         const params = new URLSearchParams(window.location.search);
+        const goalId = params.get('id');
 
         if (params.get('saved') === '1') {
             formSection.hidden = true;
             resultSection.hidden = false;
+            if (params.get('edited') === '1') {
+                document.getElementById('goalResultHeading').textContent = 'Goal updated';
+                document.getElementById('goalResultMessage').textContent = 'Your changes have been saved.';
+            }
         }
 
         const errors = params.get('error');
@@ -105,6 +111,40 @@
                 error.textContent = message;
                 errorContainer.appendChild(error);
             });
+        }
+
+        if (goalId) {
+            document.getElementById('goalFormHeading').textContent = 'Edit goal';
+            document.getElementById('goalSubmitButton').textContent = 'Save changes';
+            document.getElementById('goal_id').value = goalId;
+            document.getElementById('goal-result').querySelector('.subtext').textContent = 'Your goal has been updated.';
+
+            fetch(`goal_progress.php?id=${encodeURIComponent(goalId)}&data=1`, { cache: 'no-store' })
+                .then(async function (response) {
+                    const data = await response.json();
+                    if (!response.ok) {
+                        throw new Error(data.error || 'Unable to load goal.');
+                    }
+                    return data.goal;
+                })
+                .then(function (goal) {
+                    document.getElementById('goal_title').value = goal.goal_title;
+                    document.getElementById('category').value = goal.category;
+                    document.getElementById('target').value = goal.target;
+                    document.getElementById('how_often').value = goal.frequency;
+                    startDate.value = goal.start_date;
+                    targetDate.min = goal.start_date;
+                    targetDate.value = goal.target_date || '';
+                    document.getElementById('why_matters').value = goal.why_matters || '';
+                })
+                .catch(function (error) {
+                    const message = document.createElement('p');
+                    message.className = 'goal-error';
+                    message.textContent = error.message;
+                    errorContainer.appendChild(message);
+                    document.querySelectorAll('.goal-form input, .goal-form select, .goal-form textarea, .goal-form button')
+                        .forEach(function (field) { field.disabled = true; });
+                });
         }
     </script>
     <script src="../layout.js"></script>

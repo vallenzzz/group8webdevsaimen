@@ -200,6 +200,37 @@
             text-align: center;
         }
 
+        .goal-card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .goal-card-actions .goal-checkin-btn {
+            flex: 1;
+            width: auto;
+            margin-top: 0;
+        }
+
+        .goal-card-actions .goals-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 14px;
+            border: 1px solid #C6D2D0;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #1E3230;
+            font: 600 14px 'DM Sans', sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .goal-card-actions .goals-btn-secondary:hover,
+        .goal-card-actions .goals-btn-secondary:focus-visible {
+            background: #F1F6F5;
+        }
+
         .goals-empty-state {
             background-color: #FFFFFF;
             border: 1px solid #E4ECEB;
@@ -373,9 +404,22 @@
 
             card.appendChild(createTextElement("p", "goal-progress-text", goal.progress_label));
 
+            const actions = document.createElement("div");
+            actions.className = "goal-card-actions";
+
             const checkinLink = createTextElement("a", "goals-btn-primary goal-checkin-btn", "Check in");
             checkinLink.href = `goal_progress.php?id=${encodeURIComponent(goal.id)}`;
-            card.appendChild(checkinLink);
+            actions.appendChild(checkinLink);
+
+            const editLink = createTextElement("a", "goals-btn-secondary", "Edit");
+            editLink.href = `goal_add.html?id=${encodeURIComponent(goal.id)}`;
+            actions.appendChild(editLink);
+
+            const deleteButton = createTextElement("button", "goals-btn-secondary", "Delete");
+            deleteButton.type = "button";
+            deleteButton.dataset.goalId = String(goal.id);
+            actions.appendChild(deleteButton);
+            card.appendChild(actions);
 
             return card;
         }
@@ -384,7 +428,7 @@
             const query = new URLSearchParams(window.location.search);
             query.set("data", "1");
 
-            const response = await fetch(`goals_view.php?${query.toString()}`, { cache: "no-store" });
+            const response = await fetch(`goal_view.php?${query.toString()}`, { cache: "no-store" });
             const data = await response.json();
             if (!response.ok) {
                 throw new Error(data.error || "Goal request failed.");
@@ -428,6 +472,37 @@
 
         document.getElementById("goalSearchInput").addEventListener("search", function () {
             filterForm.submit();
+        });
+
+        document.getElementById("goalsGrid").addEventListener("click", async function (event) {
+            const button = event.target.closest("button[data-goal-id]");
+            if (!button || !window.confirm("Delete this goal and its check-ins?")) {
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                const formData = new FormData();
+                formData.append("goal_id", button.dataset.goalId);
+                const response = await fetch("goal_delete.php", {
+                    method: "POST",
+                    body: formData,
+                    headers: { Accept: "application/json" }
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.error || "Unable to delete goal.");
+                }
+
+                button.closest(".goal-card").remove();
+                if (!document.querySelector("#goalsGrid .goal-card")) {
+                    document.getElementById("goalsGrid").hidden = true;
+                    document.getElementById("goalsEmptyState").hidden = false;
+                }
+            } catch (error) {
+                window.alert(error.message || "Unable to delete goal.");
+                button.disabled = false;
+            }
         });
 
         loadGoals().catch(function (error) {

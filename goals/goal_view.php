@@ -1,7 +1,7 @@
 <?php
 if (($_GET['data'] ?? '') !== '1') {
     header('Content-Type: text/html; charset=UTF-8');
-    readfile(__DIR__ . '/goals_view.html');
+    readfile(__DIR__ . '/goal_view.html');
     exit;
 }
 
