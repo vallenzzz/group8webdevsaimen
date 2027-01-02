@@ -52,40 +52,58 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
 
 
-    const rightSidebarHTML = `
+     const rightSidebarHTML = `
         <aside class="col-12 col-lg-3 order-2 order-lg-3">
-            <div class="section-box p-3 mb-3">
-                <span class="accent-tag">LET IT OUT</span>
-                <h3 class="card-title mb-2">Need someone to listen?</h3>
-                <p class="subtext small mb-3">
-                    Post with your name or stay 100% anonymous. You don't have to carry it alone.
-                </p>
-                <a href="forum_create.html" class="btn btn-primary w-100 text-center">+ Share a Burden</a>
-            </div>
+            <div class="row g-2">
 
-            <!-- External Advice Slip API Card (Criteria A.f) -->
-           <div class="section-box p-3 mb-3">
-                <span class="accent-tag">CONVERSATION STARTER</span>
-                <p id="dailyPrompt" class="font-italic small my-2" style="color: #1B362E;">
-                    Loading reflection prompt...
-                </p>
-                <a href="forum_create.html" id="usePromptBtn" class="btn btn-sm btn-accent w-100 mt-1">
-                    Write About This
-                </a>
-            </div>
+                <!-- TOP ROW ON SMALL SCREENS: Community Rules + Urgent Support side by side -->
+                <div class="col-6 col-lg-12 order-1 order-lg-3">
+                    <div class="section-box p-3 mb-2 mb-lg-3 h-100">
+                        <span class="accent-tag">COMMUNITY RULES</span>
+                        <p class="small mb-1" style="color: #4A635B;">1. Be kind &amp; empathetic</p>
+                        <p class="small mb-1" style="color: #4A635B;">2. Respect anonymity</p>
+                        <p class="small mb-0" style="color: #4A635B;">3. No hate or bullying</p>
+                    </div>
+                </div>
 
-            <div class="section-box p-3 mb-3">
-                <span class="accent-tag">COMMUNITY RULES</span>
-                <p class="small mb-2" style="color: #4A635B;">1. Be kind &amp; empathetic</p>
-                <p class="small mb-2" style="color: #4A635B;">2. Respect student anonymity</p>
-                <p class="small mb-0" style="color: #4A635B;">3. No hate speech or bullying</p>
-            </div>
+                <div class="col-6 col-lg-12 order-2 order-lg-4">
+                    <div class="api-card p-3 mb-2 mb-lg-3 h-100">
+                        <span class="accent-tag">URGENT SUPPORT</span>
+                        <p class="small mt-1 mb-0">
+                            UMPSA Counselling Unit or Befrienders KL: <strong>03-7627 2929</strong>.
+                        </p>
+                    </div>
+                </div>
 
-            <div class="api-card">
-                <span class="accent-tag">URGENT SUPPORT</span>
-                <p class="small mt-1 mb-0">
-                    UMPSA Counselling Unit (Pekan/Gambang) or Befrienders KL: <strong>03-7627 2929</strong>.
-                </p>
+                <!-- BOTTOM ROW ON SMALL SCREENS: Unified "Let It Out" + "Conversation Starter" Box -->
+                <div class="col-12 col-lg-12 order-3 order-lg-1">
+                    <div class="section-box p-3 mb-2 mb-lg-3">
+                        <span class="accent-tag">LET IT OUT</span>
+                        <h3 class="card-title mb-1" style="font-size: 18px;">Need someone to listen?</h3>
+                        <p class="subtext small mb-2">
+                            Post with your name or stay 100% anonymous. You don't have to carry it alone.
+                        </p>
+
+                        <!-- Conversation Starter inside the same unified box -->
+                        <div class="p-2 rounded mb-3" style="background-color: #E0ECE6; border: 1px solid #C5D8CE;">
+                            <span class="accent-tag mb-1" style="font-size: 10px;">CONVERSATION STARTER</span>
+                            <p id="dailyPrompt" class="font-italic small mb-0" style="color: #1B362E;">
+                                Loading reflection prompt...
+                            </p>
+                        </div>
+
+                        <!-- Both Action Buttons side by side on small screens, stacked on desktop -->
+                        <div class="d-flex flex-row flex-lg-column gap-2">
+                            <a href="forum_create.html" class="btn btn-sm btn-primary w-100 text-center mr-1 mr-lg-0 mb-lg-2">
+                                + Share a Burden
+                            </a>
+                            <a href="forum_create.html" id="usePromptBtn" class="btn btn-sm btn-accent w-100 text-center">
+                                Write About This
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </aside>
     `;
