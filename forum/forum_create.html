@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Share a Burden</title>
-    <link href="https://googleapis.com" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Share a Burden | Calm Campus</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/5.0.0-alpha1/css/bootstrap.min.css" integrity="sha384-r4NyP46KrjDleawBgD5tp8Y7UzmLA05oM1iAEQ17CSuDqnUK2+k9luXQOfXJCJ4I" crossorigin="anonymous">
     <link rel="stylesheet" href="../css/style.css">
+
 </head>
 <body>
 
-    <div class="container-narrow">
+    <main class="col-12 col-lg-7" id="forumMain">
         <div class="section-box accent-border">
             <span class="accent-tag">LET IT OUT</span>
             <h1 class="hero-heading">Share What's on Your Mind</h1>
@@ -27,7 +29,7 @@
 
                 <div class="form-group">
                     <label>Title *</label>
-                    <input type="text" name="title" placeholder="e.g., Feeling overwhelmed with FYP deadlines..." required>
+                    <input type="text" name="title" maxlength="200" placeholder="e.g., Feeling overwhelmed with FYP deadlines..." required>
                 </div>
 
                 <div class="form-group">
@@ -36,18 +38,25 @@
                 </div>
 
                 <div class="form-group">
-                    <label style="font-weight: normal; cursor: pointer;">
-                        <input type="checkbox" name="is_anonymous" value="1" checked>
-                        <strong>Post Anonymously</strong> (Display as "Anonymous Student")
+                    <label class="d-flex align-items-center" style="font-weight: normal; cursor: pointer;">
+                        <input type="checkbox" name="is_anonymous" value="1" class="mr-2" style="width: auto;" checked>
+                        <span><strong>Post Anonymously</strong> (Display as "Anonymous Student")</span>
                     </label>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Post Story</button>
+                <button type="submit" class="btn btn-primary mr-2">Post Story</button>
                 <a href="forum.html" class="btn btn-secondary">Cancel</a>
             </form>
         </div>
-    </div>
+    </main>
 
     <script src="../layout.js"></script>
+
+     <script>
+        const promptText = new URLSearchParams(window.location.search).get("prompt");
+        if (promptText) {
+            document.querySelector('input[name="title"]').value = promptText;
+        }
+    </script>
 </body>
 </html>

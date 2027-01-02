@@ -62,7 +62,7 @@ if ($action == 'list') {
     exit();
 }
 
-// ================= 2. GET SINGLE POST + INCREMENT VIEWS =================
+// ================= 2. GET SINGLE POST=================
 if ($action == 'single') {
     header('Content-Type: application/json');
     $post_id = intval($_GET['id'] ?? 0);
@@ -117,7 +117,7 @@ if ($action == 'single') {
     exit();
 }
 
-// ================= 3. CREATE NEW POST (WITH VALIDATION) =================
+// ================= 3. CREATE NEW POST=================
 if ($action == 'create_post' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $title = trim($_POST['title'] ?? '');
     $category = trim($_POST['category'] ?? '');
@@ -137,7 +137,7 @@ if ($action == 'create_post' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     exit();
 }
 
-// ================= 4. UPDATE / EDIT OWN POST (CRUD: UPDATE) =================
+// ================= 4. UPDATE / EDIT OWN POST=================
 if ($action == 'update_post' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $post_id = intval($_POST['post_id'] ?? 0);
     $title = trim($_POST['title'] ?? '');
@@ -157,7 +157,7 @@ if ($action == 'update_post' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     exit();
 }
 
-// ================= 5. SUBMIT REPLY (WITH VALIDATION) =================
+// ================= 5. SUBMIT REPLY=================
 if ($action == 'reply' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     $post_id = intval($_POST['post_id'] ?? 0);
     $reply_text = trim($_POST['reply_text'] ?? '');
@@ -176,7 +176,7 @@ if ($action == 'reply' && $_SERVER['REQUEST_METHOD'] == 'POST') {
     exit();
 }
 
-// ================= 6. TOGGLE HUG =================
+// ================= 6. HUG=================
 if ($action == 'support') {
     $post_id = intval($_GET['id'] ?? 0);
 

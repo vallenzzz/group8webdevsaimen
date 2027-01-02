@@ -3,12 +3,20 @@ const API_URL = "journal_api.php";
 async function apiRequest(url, options = {}) {
     const res = await fetch(url, {
         credentials: "same-origin",
+        cache: "no-store",
         ...options
     });
-    const data = await res.json().catch(() => ({
-        ok: false,
-        error: "Invalid JSON response from server."
-    }));
+    const raw = await res.text();
+    let data;
+    try {
+        data = JSON.parse(raw);
+    } catch {
+        const cleaned = raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        return {
+            ok: false,
+            error: cleaned ? `Invalid JSON: ${cleaned.slice(0, 180)}` : "Invalid JSON response from server."
+        };
+    }
     if (!res.ok && data.ok === undefined) {
         return { ok: false, error: `HTTP ${res.status}` };
     }

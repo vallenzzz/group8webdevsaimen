@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalmCampus | Student Wellbeing</title>
+    <link rel="stylesheet" href="../css/calm-campus-extra.css">
+</head>
+<body>
+    <main>
+        <section class="cc-hero">
+            <div class="cc-hero-inner">
+                <span class="cc-eyebrow">✧ A softer place to land</span>
+                <h1>Campus life is a lot. <em>You don't have to be.</em></h1>
+                <p class="cc-lead">
+                    Practical, student-friendly self-care guides for the moments when everything feels too loud, too fast, or simply too much.
+                </p>
+                <p class="cc-hero-actions">
+                    <a class="cc-btn light" href="../breathing.html">◉ Take a 60-second pause</a>
+                </p>
+            </div>
+
+            <div class="cc-hero-art">
+                <div class="cc-reminder">
+                    <span class="cc-eyebrow">Today's reminder</span><br>
+                    You are allowed to take up space and take a break.
+                </div>
+            </div>
+        </section>
+
+        <section class="cc-section cc-wrap">
+            <span class="cc-eyebrow">Start where you are</span>
+            <h2>What do you need today?</h2>
+            <p class="cc-muted">
+                No pressure to fix everything. Pick one small thing that feels possible right now.
+            </p>
+
+            <div class="cc-grid">
+                <article class="cc-card">
+                    <div class="cc-icon">✿</div>
+                    <h3>Self-Care Guides</h3>
+                    <p>Practical reading guides for anxiety, sleep routines, and resetting after a hard day.</p>
+                    <a class="cc-link" href="../book/book.html">Open guides →</a>
+                </article>
+
+                <article class="cc-card">
+                    <div class="cc-icon">☾</div>
+                    <h3>Daily Journal</h3>
+                    <p>Record your mood, energy level, and private reflections in one organized archive.</p>
+                    <a class="cc-link" href="../journal/journal_list.html">Open journal →</a>
+                </article>
+
+                <article class="cc-card">
+                    <div class="cc-icon">✧</div>
+                    <h3>Forum</h3>
+                    <p>Share stories, vent anonymously, and support fellow students in a safe space.</p>
+                    <a class="cc-link" href="../forum/forum.html">Open forum →</a>
+                </article>
+
+                <article class="cc-card">
+                    <div class="cc-icon">◎</div>
+                    <h3>Goal Tracker</h3>
+                    <p>Set, filter, and track personal study and wellbeing goals at your own pace.</p>
+                    <a class="cc-link" href="../goals/goal_view.html">Open goals →</a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+        document.querySelectorAll(".cc-nav a[href]").forEach(function (link) {
+            const href = link.getAttribute("href");
+            if (!href || href.startsWith("#")) return;
+            const linkPage = href.split("?")[0].split("#")[0].split("/").pop().toLowerCase();
+            if (linkPage === currentPage) {
+                link.classList.add("active");
+                link.setAttribute("aria-current", "page");
+            }
+        });
+    });
+    </script>
+        <script src="../layout.js"></script>
+</body>
+</html>

@@ -6,11 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CalmCampus | Daily Journal</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-   <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-
-
     <main class="container">
         <div style="margin-bottom:14px;">
             <button type="button" class="btn btn-secondary btn-sm" id="backBtn" aria-label="Go back to previous page">
@@ -26,14 +24,14 @@
             <div class="api-grid">
                 <div class="api-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span class="accent-tag" style="margin:0;">Daily Wellness Tip </span>
+                        <span class="accent-tag" style="margin:0;">Daily Wellness Tip</span>
                         <button type="button" class="btn btn-accent btn-sm" id="refreshTipBtn">New Tip</button>
                     </div>
                     <p id="apiQuoteText" style="font-size:14px; font-style:italic;">"Loading..."</p>
                 </div>
                 <div class="api-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span class="accent-tag" style="margin:0;">Campus Weather </span>
+                        <span class="accent-tag" style="margin:0;">Campus Weather</span>
                         <span style="font-size:12px; font-weight:700;">Pekan</span>
                     </div>
                     <p id="weatherText" style="font-size:14px;">Checking weather...</p>
@@ -88,6 +86,7 @@
         </div>
     </div>
 
+    <script src="../layout.js"></script>
     <script src="journal.js"></script>
     <script>
         document.getElementById("backBtn").addEventListener("click", () => {
@@ -100,7 +99,7 @@
 
         let pendingDeleteId = null;
         const msg = new URLSearchParams(window.location.search).get("msg");
-        if (msg === "added") showStatus("New journal entry saved! ");
+        if (msg === "added") showStatus("New journal entry saved!");
         if (msg === "updated") showStatus("Journal entry updated!");
 
         function showStatus(text) {
@@ -116,9 +115,10 @@
 
         async function loadUser() {
             const res = await apiMe();
-            if (res.ok && res.user) {
+            const pill = document.getElementById("userPill");
+            if (pill && res.ok && res.user) {
                 const matric = res.user.matric_no ? ` (${res.user.matric_no})` : "";
-                document.getElementById("userPill").textContent = `${res.user.full_name} • ${res.user.role}${matric}`;
+                pill.textContent = `${res.user.full_name} • ${res.user.role}${matric}`;
             }
         }
 
@@ -132,6 +132,7 @@
                 el.textContent = '"Take a deep breath. Small steps lead to steady progress."';
             }
         }
+
         async function fetchWeather() {
             const el = document.getElementById("weatherText");
             try {
@@ -142,6 +143,7 @@
                 el.textContent = "Weather service unavailable. Remember to hydrate and stretch.";
             }
         }
+
         document.getElementById("refreshTipBtn").addEventListener("click", fetchTip);
         fetchTip();
         fetchWeather();
@@ -193,6 +195,7 @@
             document.getElementById("deleteText").textContent = `Are you sure you want to permanently delete "${title}"?`;
             document.getElementById("deleteModal").style.display = "flex";
         }
+
         function closeDeleteModal() {
             pendingDeleteId = null;
             document.getElementById("deleteModal").style.display = "none";
@@ -217,6 +220,5 @@
         loadUser();
         render();
     </script>
-     <script src="../layout.js"></script>
 </body>
 </html>
