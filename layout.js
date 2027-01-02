@@ -4,23 +4,23 @@ const appPath = function (path) {
 };
 
 document.addEventListener("DOMContentLoaded", function () {
-    // 1. Header HTML (includes Support Forum link & id="headerActions")
+    // 1. Header HTML using .navbar classes
     const headerHTML = `
-        <header class="cc-header">
-            <a class="cc-brand" href="${appPath("mainpage.html")}"><span class="cc-mark">✦</span>Calm Campus</a>
-            <nav class="cc-nav" aria-label="Main navigation">
-                <a href="${appPath("mainpage.html")}">Home</a>
-                <a href="${appPath("book/book.html")}">Self-Care Guides</a>
-                <a href="${appPath("journal/journal_list.html")}">Daily Journal</a>
-                <a href="${appPath("goals/goals_view.php")}">Goal Tracker</a>
-                <a href="${appPath("forum/forum.html")}">Forum</a>
-            </nav>
-            <div class="cc-header-actions" id="headerActions">
-                <a class="cc-profile-link" href="${appPath("dashboard/user_dashboard.php")}" aria-label="Open student dashboard" title="Student dashboard">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="9" r="3"></circle><path d="M6.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"></path></svg>
-                </a>
-                <a class="cc-btn light" href="${appPath("auth/login.html")}">Log in</a>
-                <a class="cc-btn" href="${appPath("auth/register.html")}">Register</a>
+        <header class="navbar">
+            <a class="brand" href="../mainpage.html">
+                <div class="brand-logo">C</div>
+                <span class="brand-name">Calm Campus</span>
+            </a>
+            <ul class="nav-links" aria-label="Main navigation">
+                <li><a href="../mainpage.html">Home</a></li>
+                <li><a href="../book/book.html">Self-Care Guides</a></li>
+                <li><a href="../journal/journal_list.html">Daily Journal</a></li>
+                <li><a href="../goals/goal_view.html">Goal Tracker</a></li>
+                <li><a href="../forum/forum.html">Forum</a></li>
+            </ul>
+            <div id="headerActions" style="display: flex; align-items: center; gap: 10px;">
+                <a class="cc-btn light" href="../auth/login.html" style="padding: 8px 16px;">Log in</a>
+                <a class="cc-btn" href="../auth/register.html" style="padding: 8px 16px;">Register</a>
             </div>
         </header>
     `;
@@ -37,27 +37,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 3. Highlight the active page in the navigation bar
     const currentPage = (window.location.pathname.split("/").pop() || "mainpage.html").toLowerCase();
-    document.querySelectorAll(".cc-nav a").forEach(function (link) {
-        const linkPage = new URL(link.href).pathname.split("/").pop().toLowerCase();
+    document.querySelectorAll(".nav-links a").forEach(function (link) {
+        const linkPage = link.getAttribute("href").split("/").pop().split("?")[0].split("#")[0].toLowerCase();
         if (linkPage === currentPage || (currentPage.startsWith("forum") && linkPage === "forum.html")) {
             link.classList.add("active");
             link.setAttribute("aria-current", "page");
         }
     });
 
-    // 4. Fetch the logged-in user's name and role for the header
+    // 4. Fetch the logged-in user's name & role, and route to the right dashboard
+       // 4. Fetch the logged-in user's name & role, and route to the right dashboard
     fetch("../auth/session_user.php")
     fetch(appPath("auth/session_user.php"))
         .then(function (response) { return response.json(); })
         .then(function (user) {
             if (user.logged_in) {
+                const dashboardUrl = (user.role === "admin")
+                    ? "../dashboard/admin_dashboard.html"
+                    : "../dashboard/user_dashboard.html";
+
+                const fullLabel = `${user.full_name} • ${user.role} (${user.matric_no})`;
+
                 const actionsBox = document.getElementById("headerActions");
                 actionsBox.innerHTML = `
-                    <a href="${appPath("dashboard/user_dashboard.php")}" class="user-pill" style="text-decoration: none;">
-                        ${user.full_name} &bull; ${user.role} (${user.matric_no})
+                    <a href="${dashboardUrl}" class="user-pill" title="${fullLabel}" style="text-decoration: none;">
+                        ${fullLabel}
                     </a>
-                    <a class="cc-btn light" href="${appPath("auth/logout.php")}">Log out</a>
+                    <a class="cc-btn light" href="../auth/logout.php" style="padding: 8px 16px;">Log out</a>
                 `;
             }
         });
+
 });

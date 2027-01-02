@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . '/../database.php';
+include '../database.php';
 
 if (!isset($_SESSION['user_id'])) {
     if (isset($_GET['action']) && ($_GET['action'] == 'list' || $_GET['action'] == 'single')) {
