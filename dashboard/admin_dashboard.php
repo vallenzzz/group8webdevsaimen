@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $role = strtolower(trim((string) ($_SESSION['role'] ?? '')));
 
 if (empty($_SESSION['user_id']) || $role === '') {
-    header("Location: login.html?error=auth");
+    header("Location: ../login.html?error=auth");
     exit;
 }
 
@@ -16,19 +16,16 @@ if ($role !== 'admin') {
     exit;
 }
 
-require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/../database.php';
 
 function fetchCount(mysqli $conn, string $sql): int {
-    try {
-        $result = $conn->query($sql);
-        if (!$result) {
-            return 0;
-        }
-        $row = $result->fetch_assoc();
-        return (int) ($row['total'] ?? 0);
-    } catch (mysqli_sql_exception $e) {
-        return 0;
+    $result = $conn->query($sql);
+    if (!$result) {
+        throw new RuntimeException('Unable to load dashboard statistics: ' . $conn->error);
     }
+    $row = $result->fetch_assoc();
+    $result->free();
+    return (int) ($row['total'] ?? 0);
 }
 
 $totalUsers      = fetchCount($conn, "SELECT COUNT(*) AS total FROM users");
@@ -40,13 +37,16 @@ $publishedGuides = 6; // Static count from self-care-guides.html until a guides 
 // Latest registration & latest forum post for "Recent activity"
 $latestUser = null;
 $userRes = $conn->query("SELECT full_name, created_at FROM users ORDER BY created_at DESC LIMIT 1");
-if ($userRes) {
-    $latestUser = $userRes->fetch_assoc();
-}
+$latestUser = $userRes->fetch_assoc();
+$userRes->free();
 
 $latestPost = null;
 $postRes = $conn->query("SELECT title, created_at FROM forum_posts ORDER BY created_at DESC LIMIT 1");
-if ($postRes) {
-    $latestPost = $postRes->fetch_assoc();
-}
+$latestPost = $postRes->fetch_assoc();
+$postRes->free();
+$latestGuide = null;
+
+mysqli_close($conn);
+
+require __DIR__ . '/admin_dashboard.html';
 ?>

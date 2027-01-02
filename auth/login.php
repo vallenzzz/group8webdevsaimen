@@ -44,7 +44,7 @@ if ($account && password_verify($password, $account['password_hash'])) {
     $_SESSION['role'] = $role;
 
     if ($role === 'admin') {
-        header("Location: ../dashboard/admin_dashboard.html");
+        header("Location: ../dashboard/admin_dashboard.php");
     } else {
         header("Location: ../dashboard/user_dashboard.html");
     }
