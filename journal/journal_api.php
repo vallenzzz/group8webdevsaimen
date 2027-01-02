@@ -6,12 +6,6 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-if (!isset($_SESSION['user_id'])) {
-    $_SESSION['user_id'] = 1;
-    $_SESSION['full_name'] = "Aishah Nabilah";
-    $_SESSION['matric_no'] = "CA24039";
-    $_SESSION['role'] = "student";
-}
 
 ini_set("display_errors", "0");
 header("Content-Type: application/json; charset=utf-8");
