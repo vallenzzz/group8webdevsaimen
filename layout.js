@@ -7,12 +7,12 @@ document.addEventListener("DOMContentLoaded", function () {
     // Shared header HTML used by every page.
     const headerHTML = `
         <header class="navbar">
-            <a class="brand" href="${appPath("mainpage.html")}">
+            <a class="brand" href="${appPath("index.html")}">
                 <div class="brand-logo">C</div>
                 <span class="brand-name">Calm Campus</span>
             </a>
             <ul class="nav-links" aria-label="Main navigation">
-                <li><a href="${appPath("mainpage.html")}">Home</a></li>
+                <li><a href="${appPath("index.html")}">Home</a></li>
                 <li><a href="${appPath("book/book.html")}">Self-Care Guides</a></li>
                 <li><a href="${appPath("journal/journal_list.html")}">Daily Journal</a></li>
                 <li><a href="${appPath("goals/goal_view.html")}">Goal Tracker</a></li>
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.body.insertAdjacentHTML("beforeend", footerHTML);
 
     // Highlight the active page in the navigation bar.
-    const currentPage = (window.location.pathname.split("/").pop() || "mainpage.html").toLowerCase();
+    const currentPage = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
     document.querySelectorAll(".nav-links a").forEach(function (link) {
         const linkPage = link.getAttribute("href").split("/").pop().split("?")[0].split("#")[0].toLowerCase();
         const isForumPage = currentPage.startsWith("forum") && linkPage === "forum.html";
