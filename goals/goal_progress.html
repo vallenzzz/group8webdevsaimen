@@ -8,17 +8,6 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-    <nav class="navbar">
-        <a href="goal_view.php" class="brand">
-            <span class="brand-logo">C</span>
-            <span class="brand-name">CalmCampus</span>
-        </a>
-        <ul class="nav-links">
-            <li><a href="goal_view.php" class="active">My goals</a></li>
-            <li><a href="goal_add.html">Add a goal</a></li>
-        </ul>
-    </nav>
-
     <main class="container">
         <p id="goalLoading" class="subtext">Loading goal...</p>
         <p id="goalLoadError" class="goal-error" role="alert" hidden></p>
@@ -249,5 +238,6 @@
             loadError.hidden = false;
         });
     </script>
+    <script src="../layout.js"></script>
 </body>
 </html>
